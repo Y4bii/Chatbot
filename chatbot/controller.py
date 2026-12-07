@@ -65,6 +65,38 @@ _EXCERPT_MENTION = re.compile(rf"\b([Dd](?:en|ie|er))\s+{_EXCERPT_ADJECTIVE}Ausz
 _EXCERPT_MENTION_IN = re.compile(rf"\b([Ii])n\s+den\s+{_EXCERPT_ADJECTIVE}Auszügen\b")
 
 
+def expand_abbreviations(query: str, programs: tuple[ProgramConfig, ...]) -> str:
+    """Ergänzt Abkürzungen von Studiengängen um den vollen Namen, z. B. „MML“."""
+    for program in programs:
+        if program.name.lower() in query.lower():
+            continue
+        for abbreviation in program.abbreviations:
+            pattern = re.compile(rf"\b{re.escape(abbreviation)}\b", re.IGNORECASE)
+            query, count = pattern.subn(lambda match: f"{match.group(0)} ({program.name})", query, count=1)
+            if count:
+                break
+    return query
+
+
+def prefer_current(retrieved: list[RetrievedChunk], text: str) -> list[RetrievedChunk]:
+    """Sortiert Chunks aus älteren Fassungen von Ordnungen aus, sofern die Frage keinen Studienbeginn nennt.
+
+    Ältere Fassungen gelten nur für Studierende mit früherem Studienbeginn. Ohne einen
+    solchen Hinweis in der Frage stützt sich die Antwort daher auf die aktuelle Fassung.
+    Bleibt nach dem Aussortieren nichts übrig, werden die Chunks unverändert verwendet.
+    """
+    if _STUDY_START.search(text):
+        return retrieved
+    current = [result for result in retrieved if result.chunk.version != "older"]
+    return current or retrieved
+
+
+def prompt_file(prompt_dir: Path, model_key: str, name: str) -> Path:
+    """Prompt-Datei für ein Modell: die angepasste Fassung, falls vorhanden, sonst die gemeinsame."""
+    adapted = prompt_dir / model_key / name
+    return adapted if adapted.is_file() else prompt_dir / name
+
+
 @dataclass
 class Source:
     """Eine Quelle der Antwort, wie sie in der Oberfläche angezeigt wird."""
@@ -108,8 +140,10 @@ class Controller:
         Args:
             config: Gesamte Konfiguration.
             retriever: Hybride Suche über die Indizes.
-            llm: Verbindung zum Inferenzserver.
-            prompt_dir: Ordner mit ``system.txt``, ``context.txt`` und ``rewrite.txt``.
+            llm: Verbindung zum Sprachmodell.
+            prompt_dir: Ordner mit ``system.txt``, ``context.txt`` und ``rewrite.txt``. Ein
+                Unterordner mit dem Schlüssel des aktiven Modells kann einzelne dieser
+                Dateien für dieses Modell ersetzen.
         """
         self.config = config
         self.retriever = retriever
@@ -119,11 +153,14 @@ class Controller:
             "chatbot_name": config.chatbot.name,
             "fallback_marker": config.chatbot.fallback_marker,
         }
+        self.prompt_files = {
+            name: prompt_file(prompt_dir, config.llm.active, name) for name in ("system.txt", "context.txt", "rewrite.txt")
+        }
         self._system_prompt = (
-            (prompt_dir / "system.txt").read_text(encoding="utf-8").format(**self._placeholders).strip()
+            self.prompt_files["system.txt"].read_text(encoding="utf-8").format(**self._placeholders).strip()
         )
-        self._context_template = (prompt_dir / "context.txt").read_text(encoding="utf-8")
-        self._rewrite_template = (prompt_dir / "rewrite.txt").read_text(encoding="utf-8")
+        self._context_template = self.prompt_files["context.txt"].read_text(encoding="utf-8")
+        self._rewrite_template = self.prompt_files["rewrite.txt"].read_text(encoding="utf-8")
         clarification = config.chatbot.clarification
         self._clarification_patterns = [re.compile(pattern) for pattern in clarification.patterns]
         self._degree_pattern = re.compile(clarification.degree_pattern)
@@ -150,7 +187,9 @@ class Controller:
             return small_talk
 
         recent = self._recent_history(history or [])
-        timings: dict[str, float] = {}
+        # „wait“ sammelt Drosselung und Wiederholungen der Anfragen an das Sprachmodell; die
+        # übrigen Zeiten enthalten sie.
+        timings: dict[str, float] = {"wait": 0.0}
         tokens = {"prompt": 0, "completion": 0}
 
         search_query = question
@@ -159,31 +198,36 @@ class Controller:
         if recent:
             completed = self._complete_previous(question, recent)
             if completed is None:
-                search_query = self._rewrite(question, recent, tokens)
+                search_query = self._rewrite(question, recent, tokens, timings)
             else:
                 # Die ergänzte Frage kann ihrerseits eine Folgefrage sein („Welche brauche ich
                 # im 3. Semester?“ nach einer Frage zu Modulen). Sie wird dann mit dem Verlauf
                 # vor ihr umformuliert, wie es ohne die Rückfrage geschehen wäre.
                 own_text, earlier = completed
-                search_query = self._rewrite(own_text, earlier, tokens) if earlier else own_text
+                search_query = self._rewrite(own_text, earlier, tokens, timings) if earlier else own_text
             timings["rewrite"] = time.perf_counter() - started
         clarification = self._clarification(search_query, own_text, recent)
         if clarification is not None:
-            return self._fixed_answer(clarification, search_query, "rueckfrage")
-        search_query = self._expand_abbreviations(search_query)
+            answer = self._fixed_answer(clarification, search_query, "rueckfrage")
+            # Auch vor einer Rückfrage kann eine Umformulierung durch das Modell gelaufen sein.
+            answer.timings["wait"] = round(timings["wait"], 3)
+            answer.tokens = tokens
+            return answer
+        search_query = expand_abbreviations(search_query, self.config.chatbot.programs)
 
         step = time.perf_counter()
         top_k = self.config.retrieval.top_k
         # Mehr Treffer anfordern, damit nach dem Aussortieren älterer Fassungen genug übrig bleiben
-        retrieved = self._prefer_current(self.retriever.search(search_query, top_k * 3), f"{question} {search_query}")
+        retrieved = prefer_current(self.retriever.search(search_query, top_k * 3), f"{question} {search_query}")
         retrieved = retrieved[:top_k]
         timings["retrieval"] = time.perf_counter() - step
+        timings["wait"] += self.retriever.last_wait
 
         step = time.perf_counter()
         # Die Antwort entsteht aus der (bei Folgefragen umformulierten) eigenständigen Frage
         # ohne den Gesprächsverlauf. Mit Verlauf übernahm das Modell im Test frühere Antworten
         # teils wörtlich; den Bezug zum Gespräch stellt bereits die Umformulierung her.
-        # Die Regeln werden nach der Frage kurz wiederholt, da kleine Modelle Anweisungen
+        # Die Regeln werden nach der Frage kurz wiederholt, da Sprachmodelle Anweisungen
         # am Ende eines langen Prompts zuverlässiger befolgen.
         context = self._context_template.format(
             chunks=self._format_chunks(retrieved), question=search_query, **self._placeholders
@@ -191,6 +235,7 @@ class Controller:
         messages = [{"role": "system", "content": self._system_prompt}, {"role": "user", "content": context}]
         completion = self.llm.chat(messages)
         timings["generation"] = time.perf_counter() - step
+        timings["wait"] += completion.wait_seconds
         tokens["prompt"] += completion.prompt_tokens
         tokens["completion"] += completion.completion_tokens
 
@@ -305,18 +350,6 @@ class Controller:
             same_program.append(message)
         return program, " ".join(same_program)
 
-    def _expand_abbreviations(self, query: str) -> str:
-        """Ergänzt Abkürzungen von Studiengängen um den vollen Namen, z. B. „MML“."""
-        for program in self.config.chatbot.programs:
-            if program.name.lower() in query.lower():
-                continue
-            for abbreviation in program.abbreviations:
-                pattern = re.compile(rf"\b{re.escape(abbreviation)}\b", re.IGNORECASE)
-                query, count = pattern.subn(lambda match: f"{match.group(0)} ({program.name})", query, count=1)
-                if count:
-                    break
-        return query
-
     # Folgefragen
 
     def _recent_history(self, history: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -359,12 +392,15 @@ class Controller:
         # „Klausurzulassung [Kurs]“, gilt sie als Frage, die nun ergänzt wird.
         return (" ".join(parts), []) if len(parts) > 1 else None
 
-    def _rewrite(self, question: str, recent: list[dict[str, str]], tokens: dict[str, int]) -> str:
+    def _rewrite(
+        self, question: str, recent: list[dict[str, str]], tokens: dict[str, int], timings: dict[str, float]
+    ) -> str:
         """Formuliert eine Folgefrage in eine eigenständige Frage für die Suche um."""
         labels = {"user": "Frage", "assistant": "Antwort"}
         history = "\n".join(f"{labels[message['role']]}: {message['content']}" for message in recent)
         prompt = self._rewrite_template.format(history=history, question=question).strip()
         completion = self.llm.chat([{"role": "user", "content": prompt}], max_tokens=128)
+        timings["wait"] += completion.wait_seconds
         tokens["prompt"] += completion.prompt_tokens
         tokens["completion"] += completion.completion_tokens
         rewritten = completion.text.strip()
@@ -425,21 +461,6 @@ class Controller:
             copied & sequences(message["content"]) for message in recent if message["role"] == "assistant"
         )
 
-    # Fassungen von Regelungen
-
-    @staticmethod
-    def _prefer_current(retrieved: list[RetrievedChunk], text: str) -> list[RetrievedChunk]:
-        """Sortiert Chunks aus älteren Fassungen von Ordnungen aus, sofern die Frage keinen Studienbeginn nennt.
-
-        Ältere Fassungen gelten nur für Studierende mit früherem Studienbeginn. Ohne einen
-        solchen Hinweis in der Frage stützt sich die Antwort daher auf die aktuelle Fassung.
-        Bleibt nach dem Aussortieren nichts übrig, werden die Chunks unverändert verwendet.
-        """
-        if _STUDY_START.search(text):
-            return retrieved
-        current = [result for result in retrieved if result.chunk.version != "older"]
-        return current or retrieved
-
     # Prompt
 
     @staticmethod
@@ -452,7 +473,7 @@ class Controller:
     def _postprocess(self, text: str, retrieved: list[RetrievedChunk], search_query: str) -> Answer:
         """Entfernt die Fallback-Markierung und ersetzt Chunk-Nummern durch Quellen."""
         marker = self.config.chatbot.fallback_marker
-        # Laut Prompt steht die Markierung am Anfang. Kleine Modelle setzen sie aber auch
+        # Laut Prompt steht die Markierung am Anfang. Modelle setzen sie teils aber auch
         # ans Ende oder formatieren sie fett, daher wird sie an jeder Stelle erkannt.
         fallback = marker in text
         if fallback:

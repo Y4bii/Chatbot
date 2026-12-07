@@ -5,11 +5,14 @@ TOML-Datei unter ``config/``. Dieses Modul liest sie ein und stellt sie den übr
 Komponenten als unveränderliche Objekte bereit.
 """
 
+import dataclasses
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "uzl.toml"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_CONFIG_PATH = PROJECT_DIR / "config" / "uzl.toml"
+ENV_FILE = PROJECT_DIR / ".env"
 
 
 @dataclass(frozen=True)
@@ -140,23 +143,44 @@ class RetrievalConfig:
 
 
 @dataclass(frozen=True)
-class LLMModelConfig:
-    """Ein Sprachmodell mit dem genauen Stand seines Repositorys."""
+class LLMBackendConfig:
+    """Schnittstelle, über die Sprachmodelle angesprochen werden, mit Drosselung."""
 
-    repo: str
-    revision: str
+    url: str
+    # Name der Umgebungsvariable mit dem API-Schlüssel; leer, wenn keiner nötig ist
+    api_key_env: str
+    # Höchstzahl der Anfragen je 60 s und Mindestabstand zweier Anfragen; 0 schaltet ab
+    requests_per_minute: int
+    min_interval_seconds: float
+    retry_seconds: float
+    max_attempts: int
+
+
+@dataclass(frozen=True)
+class LLMModelConfig:
+    """Ein Sprachmodell: über die Plattform per Modell-ID, lokal per Repository und Revision."""
+
+    backend: str
+    # Modell-ID auf der Plattform; bei lokalen Modellen leer
+    model_id: str = ""
+    # Betreiber laut Plattform (THL oder GWDG)
+    operator: str = ""
+    # Repository und Revision lokal betriebener Modelle
+    repo: str = ""
+    revision: str = ""
+    # Zusätzliche Angaben je Anfrage, z. B. zum Abschalten des Denkmodus
+    request_args: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
 class LLMConfig:
-    """Auswahl des Sprachmodells und Adresse des Inferenzservers."""
+    """Auswahl des Sprachmodells und der Schnittstellen."""
 
     active: str
-    server_url: str
     temperature: float
     max_tokens: int
     timeout: float
-    chat_template_args: dict
+    backends: dict[str, LLMBackendConfig]
     models: dict[str, LLMModelConfig]
 
     @property
@@ -164,15 +188,27 @@ class LLMConfig:
         """Das aktive Modell."""
         return self.models[self.active]
 
+    @property
+    def backend(self) -> LLMBackendConfig:
+        """Schnittstelle des aktiven Modells."""
+        return self.backends[self.model.backend]
+
 
 @dataclass(frozen=True)
 class EmbeddingModelConfig:
     """Ein Embedding-Modell mit den Präfixen, die es vor Anfragen und Chunks erwartet."""
 
+    # Repository auf Hugging Face; bei Modellen der Plattform nur für den Tokenizer
     repo: str
     query_prefix: str
     document_prefix: str
-    trust_remote_code: bool
+    trust_remote_code: bool = False
+    # "local" (sentence-transformers auf diesem Rechner) oder ein Schlüssel aus [llm.backends]
+    backend: str = "local"
+    # Modell-ID auf der Plattform; bei lokalen Modellen leer
+    model_id: str = ""
+    # Abweichende Zahl der Chunks je Durchgang bzw. Anfrage beim Indexieren; 0 = gemeinsamer Wert
+    batch_size: int = 0
 
 
 @dataclass(frozen=True)
@@ -283,7 +319,8 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
         ),
         retrieval=RetrievalConfig(**data["retrieval"]),
         llm=LLMConfig(
-            **{key: value for key, value in data["llm"].items() if key != "models"},
+            **{key: value for key, value in data["llm"].items() if key not in ("backends", "models")},
+            backends={key: LLMBackendConfig(**backend) for key, backend in data["llm"]["backends"].items()},
             models={key: LLMModelConfig(**model) for key, model in data["llm"]["models"].items()},
         ),
         embedding=EmbeddingConfig(
@@ -298,3 +335,35 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Config:
             judge=JudgeConfig(**data["tests"]["judge"]),
         ),
     )
+
+
+def with_active_model(config: Config, key: str | None) -> Config:
+    """Gibt die Konfiguration mit einem anderen aktiven Sprachmodell zurück.
+
+    Args:
+        config: Eingelesene Konfiguration.
+        key: Schlüssel aus ``[llm.models]``; ``None`` lässt die Konfiguration unverändert.
+    """
+    if key is None:
+        return config
+    if key not in config.llm.models:
+        raise SystemExit(f"Unbekanntes Sprachmodell {key!r}. Verfügbar: {', '.join(config.llm.models)}")
+    return dataclasses.replace(config, llm=dataclasses.replace(config.llm, active=key))
+
+
+def read_env_file(path: Path = ENV_FILE) -> dict[str, str]:
+    """Liest Zeilen der Form ``NAME=wert`` aus einer nicht versionierten .env-Datei.
+
+    Leere Zeilen und Kommentare werden übergangen, umschließende Anführungszeichen entfernt.
+    Fehlt die Datei, ist das Ergebnis leer.
+    """
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, _, value = line.removeprefix("export ").partition("=")
+        values[name.strip()] = value.strip().strip("\"'")
+    return values

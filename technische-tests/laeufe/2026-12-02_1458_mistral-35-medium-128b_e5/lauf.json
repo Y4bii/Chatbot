@@ -1,0 +1,68 @@
+{
+  "beginn": "2026-12-02T14:58:44+01:00",
+  "ende": "2026-12-02T15:04:00+01:00",
+  "dauer_sekunden": 311.7,
+  "fragen": 58,
+  "fehlgeschlagen": [],
+  "testdatensatz": "technische-tests/testdatensatz.csv",
+  "commit": {
+    "hash": "541567484bb0e40ad4962b57fb24b90aa1f7d437",
+    "nicht_eingecheckt": [
+      ".gitignore",
+      "README.md",
+      "chatbot/config.py",
+      "chatbot/controller.py",
+      "chatbot/embedding.py",
+      "chatbot/grading.py",
+      "chatbot/llm.py",
+      "chatbot/retrieval.py",
+      "chatbot/testrun.py",
+      "config/uzl.toml",
+      "main.py",
+      "pyproject.toml",
+      ".env.example",
+      "chatbot/remote.py",
+      "chatbot/retrieval_eval.py",
+      "prompts/gemma4-31b/",
+      "prompts/mistral-35-medium-128b/",
+      "prompts/qwen3.5-397b-a17b/",
+      "prompts/qwen3.8-27b/",
+      "technische-tests/modelle/",
+      "technische-tests/retrieval/"
+    ]
+  },
+  "sprachmodell": {
+    "schluessel": "mistral-35-medium-128b",
+    "schnittstelle": "thl",
+    "endpunkt": "https://api.mylab.th-luebeck.de/ai/v1",
+    "modell_id": "mistral-35-medium-128b",
+    "betreiber": "THL",
+    "repo": "",
+    "revision": "",
+    "anfrage_zusatz": {},
+    "antwortende_modelle": {
+      "mistral-35-medium-128b": 69
+    }
+  },
+  "anfragen_sprachmodell": {
+    "anzahl": 69,
+    "wiederholungen": 0,
+    "wartezeit_sekunden": 204.3
+  },
+  "prompts": {
+    "system.txt": "prompts/system.txt",
+    "context.txt": "prompts/mistral-35-medium-128b/context.txt",
+    "rewrite.txt": "prompts/rewrite.txt"
+  },
+  "embedding_modell": {
+    "schluessel": "e5",
+    "repo": "intfloat/multilingual-e5-large-instruct"
+  },
+  "index": "data/index/2026-11-15-v10",
+  "temperatur": 0.0,
+  "aufwaermfragen": [
+    "Was ist das Studium Generale?",
+    "Wo finde ich den Lageplan des Campus?",
+    "Wie kann ich mich exmatrikulieren?"
+  ]
+}

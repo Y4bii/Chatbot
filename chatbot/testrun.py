@@ -8,7 +8,8 @@ dauert.
 
 Ein Lauf liegt in einem eigenen Ordner mit:
 
-- ``lauf.json``: Zeitpunkt, Modelle mit Revision, Index, Dauer
+- ``lauf.json``: Beginn und Ende, Commit, Sprachmodell (Modell-ID bzw. Revision und der Name,
+  unter dem die Schnittstelle geantwortet hat), Embedding-Modell, Index, Wartezeiten
 - ``ergebnisse.jsonl``: alle Nachrichten mit Antwort, Quellen, gefundenen Chunks und Zeiten
 - ``ergebnisse.csv``: lesbare Übersicht je Frage
 - ``prompts/`` und ``konfiguration.toml``: die verwendeten Fassungen
@@ -19,9 +20,12 @@ import json
 import logging
 import re
 import shutil
+import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
+
+import httpx
 
 from chatbot.config import Config
 from chatbot.controller import Answer, Controller
@@ -67,9 +71,13 @@ def _turn(message: str, answer: Answer, seconds: float, measured: bool) -> dict:
             for rank, result in enumerate(answer.retrieved, start=1)
         ],
         # Die Gesamtzeit wird außerhalb der Steuerung gemessen, damit sie auch Begrüßungen erfasst.
+        # „gesamt“ ist die Antwortzeit ohne die eigene Drosselung und ohne Wiederholungen nach
+        # Ratenbegrenzung („wartezeit“), die nur im Testlauf mit vielen Anfragen in Folge anfallen.
         "zeiten": {
-            "gesamt": round(seconds, 2),
-            **{key: round(value, 2) for key, value in answer.timings.items() if key != "total"},
+            "gesamt": round(seconds - answer.timings.get("wait", 0.0), 2),
+            "gesamt_mit_wartezeit": round(seconds, 2),
+            "wartezeit": round(answer.timings.get("wait", 0.0), 2),
+            **{key: round(value, 2) for key, value in answer.timings.items() if key not in ("total", "wait")},
         },
         "token": answer.tokens,
     }
@@ -93,7 +101,7 @@ def run_testset(
     embedding_key: str,
     project_dir: Path,
     config_path: Path,
-    only: set[int] | None = None,
+    only: set[str] | None = None,
 ) -> Path:
     """Führt einen Testlauf durch und speichert die Ergebnisse.
 
@@ -108,12 +116,16 @@ def run_testset(
         config_path: Verwendete Konfigurationsdatei, wird in den Lauf kopiert.
         only: Optional nur diese Nummern stellen, etwa zum Ausprobieren.
 
+    Jeder Testfall wird sofort gespeichert. Scheitert ein Testfall endgültig, etwa weil die
+    Schnittstelle auch nach allen Wiederholungen nicht antwortet, wird der Fehler vermerkt und
+    der Lauf fortgesetzt; ``lauf.json`` nennt die betroffenen Nummern.
+
     Returns:
         Der Ordner des Laufs.
     """
     rows = load_testset(testset)
     if only:
-        rows = [row for row in rows if int(row["Nr."]) in only]
+        rows = [row for row in rows if row["Nr."] in only]
     started_at = datetime.now().astimezone()
     name = f"{started_at:%Y-%m-%d_%H%M}_{config.llm.active}_{embedding_key}"
     run_dir = output_dir / name
@@ -126,33 +138,61 @@ def run_testset(
         controller.answer(question, [])
 
     results = []
+    failed = []
     run_started = time.perf_counter()
-    for number, row in enumerate(rows, start=1):
-        logger.info("Frage %s (%d/%d): %s", row["Nr."], number, len(rows), row["Frage"])
-        history: list[dict[str, str]] = []
-        turns = []
-        previous = _PREVIOUS_QUESTION.search(row.get("Kontext", ""))
-        if previous:
-            turns.append(_ask(controller, previous.group(1), history, measured=False))
-        turns.append(_ask(controller, row["Frage"], history, measured=True))
-        if row.get("Antwort auf Rückfrage", "").strip():
-            turns.append(_ask(controller, row["Antwort auf Rückfrage"].strip(), history, measured=True))
-        results.append({"testfall": row, "verlauf": turns})
-    duration = time.perf_counter() - run_started
-
     with (run_dir / "ergebnisse.jsonl").open("w", encoding="utf-8") as file:
-        for result in results:
+        for number, row in enumerate(rows, start=1):
+            logger.info("Frage %s (%d/%d): %s", row["Nr."], number, len(rows), row["Frage"])
+            history: list[dict[str, str]] = []
+            turns = []
+            result = {"testfall": row, "verlauf": turns}
+            try:
+                previous = _PREVIOUS_QUESTION.search(row.get("Kontext", ""))
+                if previous:
+                    turns.append(_ask(controller, previous.group(1), history, measured=False))
+                turns.append(_ask(controller, row["Frage"], history, measured=True))
+                if row.get("Antwort auf Rückfrage", "").strip():
+                    turns.append(_ask(controller, row["Antwort auf Rückfrage"].strip(), history, measured=True))
+            except httpx.HTTPError as error:
+                logger.error("Frage %s abgebrochen: %s", row["Nr."], error)
+                result["fehler"] = f"{type(error).__name__}: {error}"
+                failed.append(row["Nr."])
+            results.append(result)
             file.write(json.dumps(result, ensure_ascii=False) + "\n")
-    _write_overview(run_dir / "ergebnisse.csv", results)
+            file.flush()
+    duration = time.perf_counter() - run_started
+    _write_overview(run_dir / "ergebnisse.csv", [result for result in results if "fehler" not in result])
 
     llm = config.llm.model
+    stats = controller.llm.stats
     embedding = config.embedding.models[embedding_key]
     info = {
         "beginn": started_at.isoformat(timespec="seconds"),
+        "ende": datetime.now().astimezone().isoformat(timespec="seconds"),
         "dauer_sekunden": round(duration, 1),
         "fragen": len(results),
+        # Testfälle, die wegen eines Fehlers der Schnittstelle abgebrochen wurden
+        "fehlgeschlagen": failed,
         "testdatensatz": str(testset.relative_to(project_dir)) if testset.is_relative_to(project_dir) else str(testset),
-        "sprachmodell": {"schluessel": config.llm.active, "repo": llm.repo, "revision": llm.revision},
+        "commit": commit_info(project_dir),
+        "sprachmodell": {
+            "schluessel": config.llm.active,
+            "schnittstelle": llm.backend,
+            "endpunkt": config.llm.backend.url,
+            "modell_id": llm.model_id,
+            "betreiber": llm.operator,
+            "repo": llm.repo,
+            "revision": llm.revision,
+            "anfrage_zusatz": llm.request_args,
+            # Name, unter dem die Schnittstelle geantwortet hat, mit Zahl der Antworten
+            "antwortende_modelle": dict(stats.served_models),
+        },
+        "anfragen_sprachmodell": {
+            "anzahl": stats.requests,
+            "wiederholungen": stats.retries,
+            "wartezeit_sekunden": round(stats.wait_seconds, 1),
+        },
+        "prompts": {name: str(path.relative_to(project_dir)) for name, path in controller.prompt_files.items()},
         "embedding_modell": {"schluessel": embedding_key, "repo": embedding.repo},
         "index": str(index_dir),
         "temperatur": config.llm.temperature,
@@ -160,6 +200,25 @@ def run_testset(
     }
     (run_dir / "lauf.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return run_dir
+
+
+def commit_info(project_dir: Path) -> dict | None:
+    """Stand des Codes: Commit und Dateien mit Änderungen, die noch nicht eingecheckt sind.
+
+    Returns:
+        ``None``, wenn der Projektordner kein Git-Repository ist oder Git fehlt.
+    """
+    def git(*args: str) -> str:
+        # Nur rechts kürzen: Zeilen von „git status --porcelain“ beginnen teils mit einem Leerzeichen.
+        return subprocess.run(
+            ["git", "-C", str(project_dir), *args], capture_output=True, text=True, check=True
+        ).stdout.rstrip()
+
+    try:
+        changed = git("status", "--porcelain").splitlines()
+        return {"hash": git("rev-parse", "HEAD"), "nicht_eingecheckt": [line[3:] for line in changed]}
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def _source_link(source: dict) -> str:

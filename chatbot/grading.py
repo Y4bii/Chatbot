@@ -219,6 +219,9 @@ def grade_run(
         results = [json.loads(line) for line in file if line.strip()]
     if only:
         results = [result for result in results if int(result["testfall"]["Nr."]) in only]
+    failed = [result["testfall"]["Nr."] for result in results if "fehler" in result]
+    if failed:
+        raise ValueError(f"Testfälle ohne vollständige Antwort ({', '.join(failed)}); Lauf bitte wiederholen.")
 
     if dry_run:
         print(build_prompt(template, results[0]))

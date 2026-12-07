@@ -1,0 +1,8 @@
+﻿Verfahren;Fälle;Treffer@1;Treffer@5;Treffer@10;Treffer@20;MRR@5;Treffer@5 Seiten;Treffer@5 PDF;Suchzeit Median (ms)
+bm25;48;14;23;25;27;0,365;18;5;0,4
+dicht_nomic;48;22;30;36;37;0,524;22;8;118,9
+hybrid_nomic;48;21;30;33;37;0,504;21;9;119,4
+dicht_e5;48;23;34;34;37;0,568;29;5;43,8
+hybrid_e5;48;22;33;35;36;0,55;28;5;44,2
+dicht_qwen3-embedding-4b;48;20;35;41;42;0,539;27;8;207,7
+hybrid_qwen3-embedding-4b;48;22;33;35;40;0,536;25;8;208,6

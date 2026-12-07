@@ -5,6 +5,9 @@ __pycache__/
 # Virtuelle Umgebung
 .venv/
 
+# Zugangsdaten
+.env
+
 # Abgerufene Webseiten und Indizes
 data/
 
@@ -15,10 +18,19 @@ data/
 NOTIZEN.md
 technische-tests/TECHNISCHE_TESTS.md
 technische-tests/entwicklungsfragen.csv
+technische-tests/entwicklungslaeufe/
 
-# Testläufe: nur der bewertete Endstand
+# Testläufe: nur die für die Auswertung verwendeten Läufe
 technische-tests/laeufe/*
 !technische-tests/laeufe/2026-11-17_0723_apertus_nomic/
+!technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/
+!technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/
+!technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/
+!technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/
+
+# Vergleich der Suchverfahren: nur der maßgebliche Lauf
+technische-tests/retrieval/*
+!technische-tests/retrieval/2026-11-30_1442_2026-11-15-v10/
 
 # Material für die Auswertung: Stichprobe von Hand und Speichermessung
 technische-tests/stichprobe/

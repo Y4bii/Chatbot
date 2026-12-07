@@ -1,6 +1,6 @@
 # Studien-Assistent
 
-Prototyp eines lokal betriebenen Chatbots auf Basis von Retrieval-Augmented Generation (RAG). Er beantwortet Fragen zu Studium und Studienorganisation auf Grundlage der öffentlich zugänglichen Inhalte im Bereich `/studium` der Webseite der Universität zu Lübeck.
+Prototyp eines Chatbots auf Basis von Retrieval-Augmented Generation (RAG). Er beantwortet Fragen zu Studium und Studienorganisation auf Grundlage der öffentlich zugänglichen Inhalte im Bereich `/studium` der Webseite der Universität zu Lübeck.
 
 Der Prototyp entstand im Rahmen einer Bachelorarbeit am Institut für Multimediale und Interaktive Systeme (IMIS) der Universität zu Lübeck. Er dient als Machbarkeitsnachweis und ist kein Produktivsystem.
 
@@ -11,11 +11,12 @@ Das System besteht aus zwei getrennten Abläufen:
 1. **Indexierung:** Ein Crawler ruft die Seiten unterhalb von `/studium` und die dort verlinkten PDF-Dokumente ab. Die Inhalte werden aufbereitet, in Abschnitte (Chunks) zerlegt und in einem Vektor- und einem Stichwortindex abgelegt.
 2. **Beantwortung einer Anfrage:** Zu jeder Frage werden passende Chunks über eine hybride Suche gefunden. Das Sprachmodell formuliert daraus eine Antwort mit Quellenangaben.
 
-Alle Komponenten laufen lokal. Bei der Beantwortung einer Anfrage werden keine externen Dienste aufgerufen, und Anfragen werden nicht gespeichert.
+Crawler, Aufbereitung, Embedding-Modell und Suche laufen lokal. Das Sprachmodell wird über die KI-Plattform der TH Lübeck (`https://api.mylab.th-luebeck.de/ai/v1`) angesprochen, also auf hochschulnaher Infrastruktur und nicht bei einem kommerziellen Anbieter. An die Plattform gehen die Frage, die gefundenen Chunks und bei Folgefragen die letzten beiden Fragen und Antworten. Der Chatbot selbst speichert keine Anfragen.
 
 ## Voraussetzungen
 
-- Mac mit Apple Silicon, entwickelt und getestet auf einem MacBook Pro mit M1 Pro und 16 GB Arbeitsspeicher
+- Rechner für Indexierung und Suche, entwickelt und getestet auf einem MacBook Pro mit M1 Pro und 16 GB Arbeitsspeicher
+- Zugang zur KI-Plattform der TH Lübeck; ein API-Schlüssel ist derzeit nicht nötig. Ein vorhandener Schlüssel wird aus der Umgebungsvariable `THL_API_KEY` oder der Datei `.env` gelesen (Vorlage: `.env.example`, die Datei `.env` ist nicht im Repository)
 - [uv](https://docs.astral.sh/uv/) zur Verwaltung von Python und den Abhängigkeiten
 
 ## Einrichtung
@@ -33,8 +34,7 @@ Abgerufene Inhalte und Indizes sind nicht Teil des Repositorys. Für den ersten 
 1. `crawl`: Webseite abrufen
 2. `prepare`: Inhalte aufbereiten und in Chunks zerlegen
 3. `index`: Indizes aufbauen
-4. `serve`: Sprachmodell starten (eigenes Terminal, läuft dauerhaft)
-5. `web` oder `ask`: Fragen stellen
+4. `web` oder `ask`: Fragen stellen
 
 `<datum>` steht jeweils für den Ordnernamen, den der vorherige Schritt angelegt hat. Die einzelnen Befehle sind im Folgenden beschrieben.
 
@@ -81,7 +81,7 @@ Aus jeder Seite wird der Inhaltsbereich übernommen, aus jedem PDF-Dokument der 
 uv run python main.py index --processed data/processed/<datum>
 ```
 
-Baut den Stichwortindex (BM25) und für jedes Embedding-Modell aus der Konfiguration einen Vektorindex in einer lokalen Chroma-Datenbank. Die Embedding-Modelle werden beim ersten Aufruf von Hugging Face geladen. Das Ergebnis liegt unter `data/index/<datum>/`, die gemessenen Zeiten stehen in `index_info.json`.
+Baut den Stichwortindex (BM25) und für jedes Embedding-Modell aus der Konfiguration einen Vektorindex in einer lokalen Chroma-Datenbank. Mit `--models e5` wird nur das verwendete Modell eingebettet; das ebenfalls eingetragene Embedding-Modell der KI-Plattform wurde nur verglichen und würde den gesamten Index über die Plattform einbetten. Die Embedding-Modelle werden beim ersten Aufruf von Hugging Face geladen. Das Ergebnis liegt unter `data/index/<datum>/`, die gemessenen Zeiten stehen in `index_info.json`.
 
 ### Suchen
 
@@ -91,16 +91,26 @@ uv run python main.py search "Wann ist die Rückmeldung?" --index data/index/<da
 
 Führt die hybride Suche aus: dichte Suche und BM25 parallel, zusammengeführt mit Reciprocal Rank Fusion. Angezeigt werden die gefundenen Chunks mit ihren Rangplätzen in beiden Suchverfahren. Mit `--model e5` lässt sich das Embedding-Modell wechseln.
 
-### Sprachmodell starten
+### Sprachmodell
 
-Das Sprachmodell läuft in einem eigenen Inferenzserver auf Basis von [mlx-lm](https://github.com/ml-explore/mlx-lm). `mlx-lm` wird getrennt vom Projekt installiert, da es andere Bibliotheksversionen benötigt als die Embedding-Modelle:
+Die Sprachmodelle sind in `[llm.models]` der Konfiguration eingetragen, jeweils mit konkreter Modell-ID der KI-Plattform; `active` legt das Standardmodell fest. Die Befehle `ask`, `web` und `test` nehmen mit `--model <schlüssel>` ein anderes Modell. Die Anfragen werden gedrosselt (höchstens 12 je Minute), da das Rate-Limit der Plattform hochschulweit gilt, und bei Ratenbegrenzung oder Serverfehlern nach einer Wartezeit wiederholt.
+
+Die verfügbaren Modelle der Plattform lassen sich abfragen und mit Datum speichern:
+
+```bash
+uv run python technische-tests/modelle/modelle_abfragen.py
+```
+
+#### Lokaler Betrieb mit mlx-lm
+
+Der erste Testlauf entstand mit Apertus 1.5 (8B) auf einem lokalen Inferenzserver auf Basis von [mlx-lm](https://github.com/ml-explore/mlx-lm) (Mac mit Apple Silicon). Dieser Weg bleibt für die Modelle mit `backend = "mlx"` erhalten. `mlx-lm` wird getrennt vom Projekt installiert, da es andere Bibliotheksversionen benötigt als die Embedding-Modelle:
 
 ```bash
 uv tool install "mlx-lm==0.32.2"
-uv run python main.py serve
+uv run python main.py serve --model apertus
 ```
 
-Der Befehl lädt das aktive Modell aus der Konfiguration in der festgelegten Revision herunter, sofern es noch nicht vorhanden ist. Danach startet er den Server unter `http://127.0.0.1:8080`, nur auf diesem Rechner erreichbar. Mit `--model eurollm` oder `--model qwen3` lässt sich ein anderes Modell starten.
+Der Befehl lädt das Modell in der festgelegten Revision herunter, sofern es noch nicht vorhanden ist, und startet den Server unter `http://127.0.0.1:8080`, nur auf diesem Rechner erreichbar. Anschließend werden `ask`, `web` und `test` mit `--model apertus` aufgerufen.
 
 ### Fragen stellen
 
@@ -109,7 +119,7 @@ uv run python main.py ask --index data/index/<datum>
 uv run python main.py ask "Wann ist die Rückmeldung?" --index data/index/<datum>
 ```
 
-Startet ein Gespräch im Terminal oder beantwortet eine einzelne Frage. Der Inferenzserver muss laufen. Zu jeder Antwort werden die Quellen, die für die Suche verwendete Anfrage sowie Zeiten und Tokenzahlen ausgegeben. Der Gesprächsverlauf wird nicht gespeichert.
+Startet ein Gespräch im Terminal oder beantwortet eine einzelne Frage. Zu jeder Antwort werden die Quellen, die für die Suche verwendete Anfrage sowie Zeiten und Tokenzahlen ausgegeben. Der Gesprächsverlauf wird nicht gespeichert.
 
 ### Testseite mit Chatfenster
 
@@ -117,7 +127,7 @@ Startet ein Gespräch im Terminal oder beantwortet eine einzelne Frage. Der Infe
 uv run python main.py web --index data/index/<datum>
 ```
 
-Startet die Testseite unter `http://127.0.0.1:8000`. Der Inferenzserver muss laufen. Das Chatfenster öffnet sich über die Schaltfläche unten rechts. Der Gesprächsverlauf liegt nur im Browser und bleibt für die Dauer der Sitzung erhalten. Die Übergabe an den Studierendenservice ist nur nachgebildet, es werden keine Daten versendet oder gespeichert.
+Startet die Testseite unter `http://127.0.0.1:8000`. Das Chatfenster öffnet sich über die Schaltfläche unten rechts. Der Gesprächsverlauf liegt nur im Browser und bleibt für die Dauer der Sitzung erhalten. Die Übergabe an den Studierendenservice ist nur nachgebildet, es werden keine Daten versendet oder gespeichert.
 
 ### Testlauf
 
@@ -125,7 +135,15 @@ Startet die Testseite unter `http://127.0.0.1:8000`. Der Inferenzserver muss lau
 uv run python main.py test --index data/index/<datum>
 ```
 
-Stellt alle Fragen aus `technische-tests/testdatensatz.csv` und speichert Antworten, Quellen, gefundene Chunks und Zeiten unter `technische-tests/laeufe/`. Der Inferenzserver muss laufen; die Testseite sollte während des Laufs beendet sein, damit die Zeiten nicht verfälscht werden. Mit `--only 2 33` werden nur einzelne Nummern gestellt.
+Stellt alle Fragen aus `technische-tests/testdatensatz.csv` und speichert Antworten, Quellen, gefundene Chunks und Zeiten unter `technische-tests/laeufe/`. In `lauf.json` stehen Beginn und Ende, Commit, Modell-ID und der Name, unter dem die Plattform geantwortet hat. Antwortzeiten werden ohne die eigene Drosselung und ohne Wiederholungen angegeben; diese Wartezeit steht getrennt daneben. Die Testseite sollte während des Laufs beendet sein, da sie dieselbe Drosselung nutzen würde. Mit `--only 2 33` werden nur einzelne Nummern gestellt.
+
+### Vergleich der Suchverfahren
+
+```bash
+uv run python main.py retrieval --index data/index/<datum>
+```
+
+Vergleicht ohne Sprachmodell die lexikalische Suche (BM25) sowie je Embedding-Modell die dichte und die hybride Suche. Gemessen wird, auf welchem Rang die Quelle der Musterantwort aus dem Testdatensatz gefunden wird. Die Ergebnisse liegen unter `technische-tests/retrieval/`.
 
 ### Bewertung eines Testlaufs
 
@@ -160,15 +178,17 @@ Für den Einsatz an einer anderen Hochschule wird diese Datei angepasst und die 
 | `chatbot/preprocessing.py` | Aufbereitung der Seiten und PDF-Dokumente |
 | `chatbot/derived.py` | Semesterübersichten aus den Modul-Steckbriefen |
 | `chatbot/chunking.py` | Zerlegung in Chunks |
-| `chatbot/embedding.py` | Embedding-Modelle für die dichte Suche |
+| `chatbot/embedding.py` | Embedding-Modelle für die dichte Suche, lokal oder über die KI-Plattform |
 | `chatbot/index.py` | Vektorindex (Chroma) und Stichwortindex (BM25) |
 | `chatbot/retrieval.py` | Hybride Suche mit Reciprocal Rank Fusion |
-| `chatbot/llm.py` | Anbindung des lokalen Inferenzservers |
+| `chatbot/remote.py` | Verbindung zur KI-Plattform mit gemeinsamer Drosselung und Wiederholung |
+| `chatbot/llm.py` | Anbindung des Sprachmodells |
 | `chatbot/controller.py` | Steuerung: Umformulierung, Suche, Prompt, Quellen, Fallback |
 | `chatbot/api.py` | Webschnittstelle zwischen Oberfläche und Steuerung |
 | `chatbot/testrun.py` | Testlauf über den Testdatensatz |
+| `chatbot/retrieval_eval.py` | Vergleich der Suchverfahren und Embedding-Modelle ohne Sprachmodell |
 | `chatbot/grading.py` | Bewertung eines Testlaufs mit Bewerter-LLM und eigenen Kennzahlen |
 | `web/` | Testseite und Chatfenster (HTML, CSS, JavaScript) |
-| `prompts/` | Systemprompt, Aufbau des Kontexts und Prompt zur Umformulierung von Folgefragen |
-| `technische-tests/` | Testdatensatz, Bewerter-Prompt und der bewertete Testlauf mit Ergebnissen |
+| `prompts/` | Systemprompt, Aufbau des Kontexts und Prompt zur Umformulierung von Folgefragen; ein Unterordner mit dem Schlüssel eines Modells kann einzelne Dateien für dieses Modell ersetzen |
+| `technische-tests/` | Testdatensatz, Bewerter-Prompt, Liste der Modelle der KI-Plattform (`modelle/`), Vergleich der Suchverfahren (`retrieval/`) und Testläufe (`laeufe/`: Apertus 1.5 lokal vom 17.11.2026 sowie die vier Modelle der KI-Plattform vom 2.12.2026) |
 | `data/` | Abgerufene Inhalte und Indizes (nicht im Repository) |

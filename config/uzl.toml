@@ -335,38 +335,117 @@ rrf_k = 60
 ef_search = 2000
 
 [llm]
-# Schlüssel des aktiven Modells aus [llm.models]
-active = "apertus"
-# Lokaler Inferenzserver (mlx_lm.server) mit OpenAI-kompatibler Schnittstelle;
-# die Adresse ist nur auf diesem Rechner erreichbar.
-server_url = "http://127.0.0.1:8080/v1"
-# Temperatur 0 erzeugt deterministische, reproduzierbare Antworten.
+# Schlüssel des aktiven Modells aus [llm.models]; für einzelne Befehle mit --model änderbar
+active = "qwen3.8-27b"
+# Temperatur 0 wählt stets das wahrscheinlichste Token. Über die KI-Plattform sind die
+# Antworten damit weitgehend, aber nicht garantiert identisch.
 temperature = 0.0
 # Obergrenze der erzeugten Token je Antwort
 max_tokens = 512
 # Wartezeit auf eine Antwort in Sekunden
 timeout = 180.0
-# Argumente für die Chat-Vorlage der Modelle. Der Denkmodus ("Thinking") von Apertus
-# und Qwen3 wird abgeschaltet, da er die Antwortzeit stark erhöht.
-chat_template_args = { enable_thinking = false }
 
-# Alle Modelle sind mit mlx-lm auf 4 Bit quantisiert (Gruppengröße 64, affin).
+# Schnittstellen, über die Sprachmodelle angesprochen werden. Beide bieten das Format der
+# OpenAI-API an; Anfragen gehen nur an die hier genannten Adressen.
+#
+# KI-Plattform der TH Lübeck. Modelle mit Betreiber „myLab“ laufen bei der THL selbst,
+# Modelle mit Betreiber „GWDG“ werden an die GWDG weitergeleitet. Das Rate-Limit gilt
+# hochschulweit (2 Anfragen/s, 15/min, 900/h); die Drosselung bleibt darunter.
+[llm.backends.thl]
+url = "https://api.mylab.th-luebeck.de/ai/v1"
+# Umgebungsvariable mit dem API-Schlüssel (auch aus .env); die Plattform ist derzeit
+# ohne Schlüssel nutzbar, ein eingetragener Schlüssel wird mitgesendet.
+api_key_env = "THL_API_KEY"
+requests_per_minute = 12
+min_interval_seconds = 0.6
+# Bei Ratenbegrenzung, Serverfehlern oder Verbindungsabbruch: Wartezeit vor dem ersten
+# neuen Versuch (wächst mit jedem Versuch, sofern die Plattform keine Wartezeit vorgibt)
+retry_seconds = 20.0
+# 8 Versuche überbrücken Ausfälle der Plattform von rund 9 Minuten (20 + 40 + … + 140 s).
+max_attempts = 8
+
+# Lokaler Inferenzserver (mlx_lm.server), nur auf diesem Rechner erreichbar. Mit ihm lief
+# der erste Testlauf (Apertus 1.5 8B).
+[llm.backends.mlx]
+url = "http://127.0.0.1:8080/v1"
+api_key_env = ""
+# 0 schaltet die Drosselung ab.
+requests_per_minute = 0
+min_interval_seconds = 0.0
+retry_seconds = 5.0
+max_attempts = 1
+
+# Sprachmodelle der KI-Plattform mit konkreter Modell-ID (keine Aliasse wie „chat-default“,
+# hinter denen sich das Modell ändern kann). Verfügbare IDs: technische-tests/modelle/.
+# request_args wird unverändert mit jeder Anfrage gesendet und schaltet den Denkmodus ab
+# bzw. senkt ihn, da er die Antwortzeit erhöht und bei knapper Tokenzahl die Antwort
+# verdrängt. Die passende Angabe unterscheidet sich je Modell; Gemma und Mistral denken
+# ohnehin nicht, Mistral lehnt chat_template_kwargs sogar ab.
+[llm.models."qwen3.8-27b"]
+backend = "thl"
+model_id = "qwen3.8-27b"
+operator = "THL"
+request_args = { chat_template_kwargs = { enable_thinking = false } }
+
+[llm.models."gemma4-31b"]
+backend = "thl"
+model_id = "gemma4-31b"
+operator = "THL"
+
+[llm.models."mistral-35-medium-128b"]
+backend = "thl"
+model_id = "mistral-35-medium-128b"
+operator = "THL"
+
+[llm.models."qwen3.5-397b-a17b"]
+backend = "thl"
+model_id = "qwen3.5-397b-a17b"
+operator = "GWDG"
+request_args = { chat_template_kwargs = { enable_thinking = false } }
+
+[llm.models."qwen3.6-35b-a3b"]
+backend = "thl"
+model_id = "qwen3.6-35b-a3b"
+operator = "GWDG"
+request_args = { chat_template_kwargs = { enable_thinking = false } }
+
+[llm.models."deepseek-v4-flash"]
+backend = "thl"
+model_id = "deepseek-v4-flash"
+operator = "GWDG"
+request_args = { chat_template_kwargs = { enable_thinking = false } }
+
+# Bei GLM wirkt enable_thinking nicht; reasoning_effort = "low" unterdrückt die Zwischenschritte.
+[llm.models."glm-5.3-flash"]
+backend = "thl"
+model_id = "glm-5.3-flash"
+operator = "GWDG"
+request_args = { reasoning_effort = "low" }
+
+# Lokal mit mlx-lm betriebene Modelle, auf 4 Bit quantisiert (Gruppengröße 64, affin).
 # Die Revision legt den genauen Stand des Repositorys fest.
 [llm.models.apertus]
+backend = "mlx"
 repo = "TyKaoz/Apertus-v1.5-8B-text-4bit"
 revision = "c6a6878bff8a4352467faf74615565f0f9907dc8"
+request_args = { chat_template_kwargs = { enable_thinking = false } }
 
 [llm.models.eurollm]
+backend = "mlx"
 repo = "luiscalisto/EuroLLM-9B-Instruct-2512-MLX-4bit"
 revision = "4caf14fe88c613cbc80247e46d5a9612cb741694"
+request_args = { chat_template_kwargs = { enable_thinking = false } }
 
 [llm.models.qwen3]
+backend = "mlx"
 repo = "mlx-community/Qwen3-8B-4bit"
 revision = "545dc4251c05440727734bcd94334791f6ab0192"
+request_args = { chat_template_kwargs = { enable_thinking = false } }
 
 [embedding]
-# Schlüssel des aktiven Modells aus [embedding.models]
-active = "nomic"
+# Schlüssel des aktiven Modells aus [embedding.models]. e5 fand im Vergleich am Testdatensatz
+# die Musterquelle häufiger unter den übergebenen Chunks als Nomic (technische-tests/retrieval/).
+active = "e5"
 # Maximale Eingabelänge beider Modelle in Token
 max_tokens = 512
 # Anzahl der Chunks, die gemeinsam eingebettet werden
@@ -386,6 +465,18 @@ repo = "intfloat/multilingual-e5-large-instruct"
 query_prefix = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: "
 document_prefix = ""
 trust_remote_code = false
+
+# Embedding-Modell der KI-Plattform (THL). Index und Anfragen müssen mit demselben Modell
+# eingebettet werden; ändert sich das Modell hinter der ID, ist der Index neu aufzubauen.
+# Das Repository dient nur dem Zählen der Token. Format der Anfragen laut Modellbeschreibung.
+[embedding.models."qwen3-embedding-4b"]
+backend = "thl"
+model_id = "qwen3-embedding-4b"
+repo = "Qwen/Qwen3-Embedding-4B"
+query_prefix = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+document_prefix = ""
+# Chunks je Anfrage beim Indexieren; hält die Zahl der Anfragen an die Plattform klein
+batch_size = 256
 
 [keyword_index]
 # Sprache für Stemming und Stoppwörter der lexikalischen Suche

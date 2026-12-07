@@ -8,13 +8,14 @@ benötigt kein Training und berücksichtigt nur Rangplätze, sodass die untersch
 Skalen von Kosinus-Ähnlichkeit und BM25 keine Rolle spielen.
 """
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
 from chatbot.chunking import Chunk
 from chatbot.config import Config
-from chatbot.embedding import Embedder
+from chatbot.embedding import create_embedder
 from chatbot.index import KeywordIndex, VectorIndex, load_chunks
 
 
@@ -61,9 +62,19 @@ class HybridRetriever:
         self._chunks = {chunk.id: chunk for chunk in load_chunks(index_dir / "chunks.jsonl")}
         self._keyword_index = KeywordIndex.load(index_dir / "bm25", config.keyword_index.language)
         self._vector_index = VectorIndex(index_dir / "chroma", self.model_key, config.retrieval.ef_search)
-        self._embedder = Embedder(
-            config.embedding.models[self.model_key], config.embedding.max_tokens, config.embedding.batch_size
+        self._embedder = create_embedder(
+            config.embedding.models[self.model_key],
+            config.llm.backends,
+            config.embedding.max_tokens,
+            config.embedding.batch_size,
         )
+        # Wartezeit der letzten Suche je Thread (Drosselung beim Embedding über die Plattform)
+        self._local = threading.local()
+
+    @property
+    def last_wait(self) -> float:
+        """Wartezeit beim Einbetten der Anfrage in der letzten Suche dieses Threads."""
+        return getattr(self._local, "wait", 0.0)
 
     def has_keyword_match(self, query: str) -> bool:
         """Findet die Stichwortsuche mindestens einen Chunk mit einem Wort der Anfrage?"""
@@ -80,11 +91,10 @@ class HybridRetriever:
             Die gefundenen Chunks, der relevanteste zuerst.
         """
         candidates = self.config.candidates
+        query_vector, self._local.wait = self._embedder.embed_query(query)
         # Beide Suchverfahren laufen parallel.
         with ThreadPoolExecutor(max_workers=2) as executor:
-            dense_future = executor.submit(
-                self._vector_index.search, self._embedder.embed_query(query), candidates
-            )
+            dense_future = executor.submit(self._vector_index.search, query_vector, candidates)
             lexical_future = executor.submit(self._keyword_index.search, query, candidates)
             dense = [chunk_id for chunk_id, _ in dense_future.result()]
             lexical = [chunk_id for chunk_id, _ in lexical_future.result()]

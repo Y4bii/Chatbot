@@ -8,7 +8,9 @@ Beispiele::
     uv run python main.py index --processed data/processed/2026-11-15
     uv run python main.py search "Wann ist die Rückmeldung?" --index data/index/2026-11-15
     uv run python main.py test --index data/index/2026-11-15 --only 2 33
+    uv run python main.py test --index data/index/2026-11-15 --model gemma4-31b
     uv run python main.py grade --run technische-tests/laeufe/<lauf> --dry-run
+    uv run python main.py retrieval --index data/index/2026-11-15
 """
 
 import argparse
@@ -22,7 +24,7 @@ from datetime import date
 from pathlib import Path
 
 from chatbot.chunking import Chunker
-from chatbot.config import DEFAULT_CONFIG_PATH, load_config
+from chatbot.config import DEFAULT_CONFIG_PATH, load_config, with_active_model
 from chatbot.crawler import Crawler
 from chatbot.preprocessing import Preprocessor
 
@@ -92,7 +94,7 @@ def prepare(args: argparse.Namespace) -> None:
 def build_index(args: argparse.Namespace) -> None:
     """Baut den Stichwortindex und je Embedding-Modell einen Vektorindex und misst die Dauer."""
     # Erst hier importiert, da PyTorch und die Modelle nur für diesen Befehl benötigt werden
-    from chatbot.embedding import Embedder
+    from chatbot.embedding import create_embedder
     from chatbot.index import KeywordIndex, VectorIndex, load_chunks, save_chunks
 
     config = load_config(args.config)
@@ -100,7 +102,10 @@ def build_index(args: argparse.Namespace) -> None:
     output_dir = args.output or PROJECT_DIR / "data" / "index" / args.processed.name
     output_dir.mkdir(parents=True, exist_ok=True)
     save_chunks(output_dir / "chunks.jsonl", chunks)
-    info: dict = {"processed_dir": str(args.processed), "chunks": len(chunks), "models": {}}
+    # Vorhandene Angaben bleiben erhalten, wenn nur einzelne Modelle neu eingebettet werden.
+    info_path = output_dir / "index_info.json"
+    previous = json.loads(info_path.read_text(encoding="utf-8")) if info_path.is_file() else {}
+    info: dict = {"processed_dir": str(args.processed), "chunks": len(chunks), "models": previous.get("models", {})}
 
     started = time.perf_counter()
     keyword_index = KeywordIndex(config.keyword_index.language)
@@ -112,7 +117,9 @@ def build_index(args: argparse.Namespace) -> None:
     for key in args.models or list(config.embedding.models):
         model_config = config.embedding.models[key]
         started = time.perf_counter()
-        embedder = Embedder(model_config, config.embedding.max_tokens, config.embedding.batch_size)
+        embedder = create_embedder(
+            model_config, config.llm.backends, config.embedding.max_tokens, config.embedding.batch_size
+        )
         loaded = time.perf_counter()
         texts = [chunk.text for chunk in chunks]
         embeddings = embedder.embed_documents(texts)
@@ -123,20 +130,28 @@ def build_index(args: argparse.Namespace) -> None:
         token_counts = [embedder.count_document_tokens(text) for text in texts]
         info["models"][key] = {
             "repo": model_config.repo,
+            "model_id": model_config.model_id,
+            "embedded_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "device": embedder.device,
             "dimensions": int(embeddings.shape[1]),
             "load_seconds": round(loaded - started, 2),
             "embed_seconds": round(embedded - loaded, 2),
             "index_seconds": round(indexed - embedded, 2),
             "max_tokens_with_prefix": max(token_counts, default=0),
-            "truncated_chunks": sum(count > config.embedding.max_tokens for count in token_counts),
+            # Nur lokale Modelle kürzen auf max_tokens; Modelle der Plattform haben eine eigene,
+            # deutlich größere Eingabelänge (siehe Modellbeschreibung).
+            "truncated_chunks": (
+                sum(count > config.embedding.max_tokens for count in token_counts)
+                if model_config.backend == "local"
+                else None
+            ),
         }
         print(f"{key}: {json.dumps(info['models'][key], ensure_ascii=False)}")
         # Modell freigeben, bevor das nächste geladen wird
         del embedder, embeddings
         gc.collect()
 
-    (output_dir / "index_info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+    info_path.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nIndizes gespeichert unter {output_dir}")
 
 
@@ -162,7 +177,7 @@ def ask(args: argparse.Namespace) -> None:
     from chatbot.llm import LLMClient
     from chatbot.retrieval import HybridRetriever
 
-    config = load_config(args.config)
+    config = with_active_model(load_config(args.config), args.model)
     controller = Controller(config, HybridRetriever(args.index, config, args.embedding), LLMClient(config.llm))
     history: list[dict[str, str]] = []
     questions = [args.question] if args.question else None
@@ -193,7 +208,7 @@ def web(args: argparse.Namespace) -> None:
     from chatbot.llm import LLMClient
     from chatbot.retrieval import HybridRetriever
 
-    config = load_config(args.config)
+    config = with_active_model(load_config(args.config), args.model)
     controller = Controller(config, HybridRetriever(args.index, config, args.embedding), LLMClient(config.llm))
     # Ohne Zugriffsprotokoll, damit auch keine Anfragezeilen festgehalten werden
     uvicorn.run(create_app(controller, config), host="127.0.0.1", port=args.port, access_log=False)
@@ -206,7 +221,7 @@ def test(args: argparse.Namespace) -> None:
     from chatbot.retrieval import HybridRetriever
     from chatbot.testrun import run_testset
 
-    config = load_config(args.config)
+    config = with_active_model(load_config(args.config), args.model)
     embedding_key = args.embedding or config.embedding.active
     controller = Controller(config, HybridRetriever(args.index, config, embedding_key), LLMClient(config.llm))
     run_dir = run_testset(
@@ -221,6 +236,23 @@ def test(args: argparse.Namespace) -> None:
         only=set(args.only) if args.only else None,
     )
     print(f"Testlauf gespeichert unter {run_dir}")
+
+
+def retrieval(args: argparse.Namespace) -> None:
+    """Vergleicht Suchverfahren und Embedding-Modelle ohne Sprachmodell."""
+    from chatbot.retrieval_eval import compare_retrieval
+
+    config = load_config(args.config)
+    run_dir = compare_retrieval(
+        args.index,
+        config,
+        testset=args.testset or PROJECT_DIR / config.tests.testset,
+        output_dir=args.output or PROJECT_DIR / "technische-tests" / "retrieval",
+        project_dir=PROJECT_DIR,
+        models=args.models or list(config.embedding.models),
+    )
+    print((run_dir / "kennzahlen.csv").read_text(encoding="utf-8-sig"))
+    print(f"Vergleich gespeichert unter {run_dir}")
 
 
 def grade(args: argparse.Namespace) -> None:
@@ -239,15 +271,20 @@ def grade(args: argparse.Namespace) -> None:
 
 
 def serve(args: argparse.Namespace) -> None:
-    """Lädt das gewählte Sprachmodell, falls nötig, und startet den lokalen Inferenzserver."""
+    """Lädt ein lokal betriebenes Sprachmodell, falls nötig, und startet den Inferenzserver.
+
+    Nur für Modelle mit ``backend = "mlx"``; Modelle der KI-Plattform brauchen keinen Server.
+    """
     import os
 
     from chatbot.llm import download_model, server_command
 
-    config = load_config(args.config)
-    key = args.model or config.llm.active
-    model_dir = download_model(config.llm.models[key])
-    command = server_command(config.llm, model_dir)
+    config = with_active_model(load_config(args.config), args.model)
+    key, model = config.llm.active, config.llm.model
+    if model.backend != "mlx":
+        raise SystemExit(f"{key} läuft über die KI-Plattform und braucht keinen lokalen Server.")
+    model_dir = download_model(model)
+    command = server_command(config.llm, model, model_dir)
     print(f"Starte Inferenzserver für {key}: {' '.join(command)}", flush=True)
     # Der Prozess wird durch den Server ersetzt, damit er sich direkt beenden lässt.
     os.execv(command[0], command)
@@ -284,29 +321,41 @@ def main() -> None:
     search_parser.add_argument("--top-k", type=int, help="Anzahl der Ergebnisse")
     search_parser.set_defaults(handler=search)
 
-    serve_parser = commands.add_parser("serve", help="Lokalen Inferenzserver für das Sprachmodell starten")
-    serve_parser.add_argument("--model", help="Schlüssel des Sprachmodells (Standard: aktives Modell)")
+    serve_parser = commands.add_parser("serve", help="Lokalen Inferenzserver starten (nur lokal betriebene Modelle)")
+    serve_parser.add_argument("--model", help="Schlüssel des lokalen Sprachmodells, z. B. apertus")
     serve_parser.set_defaults(handler=serve)
 
-    ask_parser = commands.add_parser("ask", help="Fragen an den Chatbot stellen (Inferenzserver muss laufen)")
+    ask_parser = commands.add_parser("ask", help="Fragen an den Chatbot stellen")
     ask_parser.add_argument("question", nargs="?", help="Einzelne Frage; ohne Angabe startet ein Gespräch")
     ask_parser.add_argument("--index", type=Path, required=True, help="Ordner der Indizes")
     ask_parser.add_argument("--embedding", help="Embedding-Modell (Standard: aktives Modell)")
+    ask_parser.add_argument("--model", help="Sprachmodell aus [llm.models] (Standard: aktives Modell)")
     ask_parser.set_defaults(handler=ask)
 
-    web_parser = commands.add_parser("web", help="Testseite mit Chatfenster starten (Inferenzserver muss laufen)")
+    web_parser = commands.add_parser("web", help="Testseite mit Chatfenster starten")
     web_parser.add_argument("--index", type=Path, required=True, help="Ordner der Indizes")
     web_parser.add_argument("--embedding", help="Embedding-Modell (Standard: aktives Modell)")
+    web_parser.add_argument("--model", help="Sprachmodell aus [llm.models] (Standard: aktives Modell)")
     web_parser.add_argument("--port", type=int, default=8000, help="Port der Testseite (Standard: 8000)")
     web_parser.set_defaults(handler=web)
 
-    test_parser = commands.add_parser("test", help="Testdatensatz durchlaufen (Inferenzserver muss laufen)")
+    test_parser = commands.add_parser("test", help="Testdatensatz durchlaufen")
     test_parser.add_argument("--index", type=Path, required=True, help="Ordner der Indizes")
     test_parser.add_argument("--embedding", help="Embedding-Modell (Standard: aktives Modell)")
+    test_parser.add_argument("--model", help="Sprachmodell aus [llm.models] (Standard: aktives Modell)")
     test_parser.add_argument("--testset", type=Path, help="Testdatensatz (Standard: aus der Konfiguration)")
-    test_parser.add_argument("--only", type=int, nargs="+", help="nur diese Nummern, z. B. zum Ausprobieren")
+    test_parser.add_argument("--only", nargs="+", help="nur diese Nummern, z. B. 2 33 oder E8")
     test_parser.add_argument("--output", type=Path, help="Ordner für den Lauf (Standard: aus der Konfiguration)")
     test_parser.set_defaults(handler=test)
+
+    retrieval_parser = commands.add_parser(
+        "retrieval", help="Suchverfahren und Embedding-Modelle am Testdatensatz vergleichen (ohne Sprachmodell)"
+    )
+    retrieval_parser.add_argument("--index", type=Path, required=True, help="Ordner der Indizes")
+    retrieval_parser.add_argument("--models", nargs="+", help="Schlüssel der Embedding-Modelle (Standard: alle)")
+    retrieval_parser.add_argument("--testset", type=Path, help="Testdatensatz (Standard: aus der Konfiguration)")
+    retrieval_parser.add_argument("--output", type=Path, help="Zielordner (Standard: technische-tests/retrieval)")
+    retrieval_parser.set_defaults(handler=retrieval)
 
     grade_parser = commands.add_parser("grade", help="Testlauf bewerten (Bewerter-LLM und eigene Kennzahlen)")
     grade_parser.add_argument("--run", type=Path, required=True, help="Ordner des Testlaufs")

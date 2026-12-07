@@ -1,0 +1,184 @@
+{
+  "abgerufen_am": "2026-11-30T13:27:03+01:00",
+  "endpunkt": "https://api.mylab.th-luebeck.de/ai/v1",
+  "anzahl_modelle": 26,
+  "header_ratenbegrenzung": {},
+  "zugangstest": {
+    "mit_schluessel": false,
+    "angefragtes_modell": "qwen3.8-27b",
+    "status": 200,
+    "dauer_sekunden": 0.45,
+    "header_ratenbegrenzung": {},
+    "antwortendes_modell": "qwen3.8-27b",
+    "antwort": "OK",
+    "abbruchgrund": "stop",
+    "denkmodus_erkannt": false,
+    "token": {
+      "prompt_tokens": 21,
+      "total_tokens": 23,
+      "completion_tokens": 2,
+      "prompt_tokens_details": null
+    }
+  },
+  "antwort_models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "chandra-ocr-2",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "deepseek-v4-flash",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "GWDG"
+      },
+      {
+        "id": "flux.3-klein",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "gemma4-31b",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "glm-5.3-flash",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "GWDG"
+      },
+      {
+        "id": "mistral-35-medium-128b",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "qwen3.5-397b-a17b",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "GWDG"
+      },
+      {
+        "id": "qwen3.6-35b-a3b",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "GWDG"
+      },
+      {
+        "id": "qwen3.8-27b",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "qwen3-embedding-4b",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "qwen3-tts",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "qwen3-vl-embedding-8b",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "whisper-3-large",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-large",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-fast",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-small",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-default",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-medium",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-vl-fast",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-vl-small",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-vl-medium",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "chat-vl-large",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "coder-small",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "coder-large",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "tts-1-hd",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      },
+      {
+        "id": "flux.2-dev",
+        "object": "model",
+        "created": 1714780800,
+        "owned_by": "myLab"
+      }
+    ]
+  }
+}
