@@ -3,10 +3,11 @@
 Aus jeder Seite wird nur der Inhaltsbereich übernommen. Überschriften, Listen und
 Tabellen bleiben als Gliederung erhalten. Links auf Dokumente und auf Seiten außerhalb
 der Wissensbasis behalten ihre Adresse; Links auf Seiten, die selbst Teil der
-Wissensbasis sind, erscheinen nur mit ihrem Text. Textblöcke, die auf
-vielen Seiten gleich sind, etwa Kontaktkästen, werden nur einmal behalten, damit sie die
-Suche nicht verzerren, ihre Information aber nicht verloren geht. Aus PDF-Dokumenten
-wird der enthaltene Text gelesen. Dokumente ohne lesbaren Text entfallen.
+Wissensbasis sind, erscheinen nur mit ihrem Text. Elemente, die auf vielen Seiten
+wiederkehren, werden gezielt über Selektoren aus der Konfiguration entfernt; eine Regel,
+die gleiche Textblöcke anhand ihrer Häufigkeit nur einmal behält, ist vorhanden, aber
+abgeschaltet, da sie auch gleichlautende Inhalte der Modulhandbücher entfernte. Aus
+PDF-Dokumenten wird der enthaltene Text gelesen. Dokumente ohne lesbaren Text entfallen.
 
 Das Ergebnis ist eine Liste von Dokumenten, die jeweils in Abschnitte entlang ihrer
 Überschriften gegliedert sind.
@@ -169,6 +170,7 @@ class HtmlConverter:
             self.blocks.append((0, text))
 
     def _walk(self, node: Tag) -> None:
+        """Durchläuft ein Element rekursiv und sammelt Überschriften und Textblöcke."""
         for child in node.children:
             if isinstance(child, PreformattedString):
                 continue
@@ -372,6 +374,7 @@ def build_sections(blocks: list[tuple[int, str]], title: str) -> list[Section]:
     texts: list[str] = []
 
     def close() -> None:
+        """Schließt den aktuellen Abschnitt mit den bisher gesammelten Texten ab."""
         if texts:
             headings = [text for _, text in stack if text not in title]
             sections.append(Section(headings=headings, text="\n\n".join(texts)))

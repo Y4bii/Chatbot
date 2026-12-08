@@ -1,0 +1,78 @@
+{
+  "beginn": "2026-12-08T14:36:15+01:00",
+  "ende": "2026-12-08T14:42:35+01:00",
+  "dauer_sekunden": 371.7,
+  "fragen": 58,
+  "fehlgeschlagen": [],
+  "testdatensatz": "technische-tests/testdatensatz.csv",
+  "commit": {
+    "hash": "05f2134889546cdb83fd24ed7697da6099ed6192",
+    "nicht_eingecheckt": [
+      ".gitignore",
+      "chatbot/testrun.py",
+      "config/uzl.toml",
+      "main.py",
+      "chatbot/baseline.py",
+      "prompts/ohne_rag.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-07_1553_qwen3.8-27b_e5/"
+    ]
+  },
+  "sprachmodell": {
+    "schluessel": "qwen3.8-27b",
+    "schnittstelle": "thl",
+    "endpunkt": "https://api.mylab.th-luebeck.de/ai/v1",
+    "modell_id": "qwen3.8-27b",
+    "betreiber": "THL",
+    "repo": "",
+    "revision": "",
+    "anfrage_zusatz": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "antwortende_modelle": {
+      "qwen3.8-27b": 77
+    }
+  },
+  "anfragen_sprachmodell": {
+    "anzahl": 77,
+    "wiederholungen": 0,
+    "wartezeit_sekunden": 116.9
+  },
+  "prompts": {
+    "ohne_rag.txt": "prompts/ohne_rag.txt"
+  },
+  "embedding_modell": null,
+  "ohne_rag": true,
+  "index": null,
+  "temperatur": 0.0,
+  "aufwaermfragen": [
+    "Was ist das Studium Generale?",
+    "Wo finde ich den Lageplan des Campus?",
+    "Wie kann ich mich exmatrikulieren?"
+  ]
+}

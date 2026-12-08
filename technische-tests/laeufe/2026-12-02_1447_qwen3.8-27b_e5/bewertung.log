@@ -1,0 +1,195 @@
+2026-12-07 14:56:56,354 INFO Bewertung 1 (1/58)
+2026-12-07 14:56:56,897 INFO HTTP Request: POST https://api.anthropic.com/v1/oauth/token "HTTP/1.1 200 OK"
+2026-12-07 14:57:03,332 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:04,366 INFO Bewertung 2 (2/58)
+2026-12-07 14:57:10,407 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:11,413 INFO Bewertung 3 (3/58)
+2026-12-07 14:57:16,141 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:17,149 INFO Bewertung 4 (4/58)
+2026-12-07 14:57:24,678 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:25,687 INFO Bewertung 5 (5/58)
+2026-12-07 14:57:29,566 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:30,573 INFO Bewertung 6 (6/58)
+2026-12-07 14:57:37,754 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:38,763 INFO Bewertung 7 (7/58)
+2026-12-07 14:57:46,621 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:47,631 INFO Bewertung 8 (8/58)
+2026-12-07 14:57:55,931 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:57:56,937 INFO Bewertung 9 (9/58)
+2026-12-07 14:58:05,193 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:06,204 INFO Bewertung 10 (10/58)
+2026-12-07 14:58:08,944 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:09,954 INFO Bewertung 11 (11/58)
+2026-12-07 14:58:13,587 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:14,595 INFO Bewertung 12 (12/58)
+2026-12-07 14:58:20,801 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:21,808 INFO Bewertung 13 (13/58)
+2026-12-07 14:58:27,419 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:28,428 INFO Bewertung 14 (14/58)
+2026-12-07 14:58:36,532 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:37,541 INFO Bewertung 15 (15/58)
+2026-12-07 14:58:40,402 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:41,411 INFO Bewertung 16 (16/58)
+2026-12-07 14:58:47,023 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:48,031 INFO Bewertung 17 (17/58)
+2026-12-07 14:58:51,072 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:52,082 INFO Bewertung 18 (18/58)
+2026-12-07 14:58:57,811 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:58:58,816 INFO Bewertung 19 (19/58)
+2026-12-07 14:59:06,844 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:07,850 INFO Bewertung 20 (20/58)
+2026-12-07 14:59:16,050 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:17,059 INFO Bewertung 21 (21/58)
+2026-12-07 14:59:20,258 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:21,268 INFO Bewertung 22 (22/58)
+2026-12-07 14:59:24,599 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:25,604 INFO Bewertung 23 (23/58)
+2026-12-07 14:59:32,956 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:33,962 INFO Bewertung 24 (24/58)
+2026-12-07 14:59:40,431 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:41,436 INFO Bewertung 25 (25/58)
+2026-12-07 14:59:46,779 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:47,786 INFO Bewertung 26 (26/58)
+2026-12-07 14:59:54,767 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 14:59:55,772 INFO Bewertung 27 (27/58)
+2026-12-07 15:00:00,809 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:01,819 INFO Bewertung 28 (28/58)
+2026-12-07 15:00:08,718 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:09,726 INFO Bewertung 29 (29/58)
+2026-12-07 15:00:18,422 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:19,431 INFO Bewertung 30 (30/58)
+2026-12-07 15:00:21,800 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:22,810 INFO Bewertung 31 (31/58)
+2026-12-07 15:00:26,295 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:27,302 INFO Bewertung 32 (32/58)
+2026-12-07 15:00:32,146 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:33,155 INFO Bewertung 33 (33/58)
+2026-12-07 15:00:43,039 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:44,047 INFO Bewertung 34 (34/58)
+2026-12-07 15:00:47,913 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:48,922 INFO Bewertung 35 (35/58)
+2026-12-07 15:00:55,593 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:00:56,603 INFO Bewertung 36 (36/58)
+2026-12-07 15:01:00,302 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:01:01,310 INFO Bewertung 37 (37/58)
+2026-12-07 15:01:07,262 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:01:08,268 INFO Bewertung 38 (38/58)
+2026-12-07 15:01:15,151 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:01:16,156 INFO Bewertung 39 (39/58)
+2026-12-07 15:01:21,294 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:01:22,302 INFO Bewertung 40 (40/58)
+2026-12-07 15:01:29,692 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:01:30,702 INFO Bewertung 41 (41/58)
+2026-12-07 15:01:37,371 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:01:38,381 INFO Bewertung 42 (42/58)
+2026-12-07 15:01:46,028 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:01:47,036 INFO Bewertung 43 (43/58)
+2026-12-07 15:02:02,358 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:02:03,368 INFO Bewertung 44 (44/58)
+2026-12-07 15:02:11,984 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:02:12,993 INFO Bewertung 45 (45/58)
+2026-12-07 15:02:19,829 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:02:20,840 INFO Bewertung 46 (46/58)
+2026-12-07 15:02:27,855 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:02:28,865 INFO Bewertung 47 (47/58)
+2026-12-07 15:02:37,072 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:02:38,082 INFO Bewertung 48 (48/58)
+2026-12-07 15:02:46,906 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:02:47,914 INFO Bewertung 49 (49/58)
+2026-12-07 15:02:54,993 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:02:56,001 INFO Bewertung 50 (50/58)
+2026-12-07 15:02:59,496 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:00,505 INFO Bewertung 51 (51/58)
+2026-12-07 15:03:05,334 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:06,343 INFO Bewertung 52 (52/58)
+2026-12-07 15:03:16,803 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:17,813 INFO Bewertung 53 (53/58)
+2026-12-07 15:03:20,799 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:21,808 INFO Bewertung 54 (54/58)
+2026-12-07 15:03:34,519 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:35,525 INFO Bewertung 55 (55/58)
+2026-12-07 15:03:41,073 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:42,084 INFO Bewertung 56 (56/58)
+2026-12-07 15:03:45,780 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:46,790 INFO Bewertung 57 (57/58)
+2026-12-07 15:03:49,365 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-07 15:03:50,372 INFO Bewertung 58 (58/58)
+2026-12-07 15:03:57,559 INFO HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+{
+  "testfaelle": 58,
+  "erwartet": {
+    "antwort": 33,
+    "rueckfrage": 15,
+    "fallback": 10
+  },
+  "suche": {
+    "musterquelle_unter_auszuegen": 0.688,
+    "mrr": 0.551,
+    "angezeigte_quelle_identisch": 0.562
+  },
+  "fallback": {
+    "bei_erwartetem_fallback_ausgeloest": 1.0,
+    "faelschlich_ausgeloest": 0.562
+  },
+  "zeit": {
+    "nachrichten": 73,
+    "median": 2.4,
+    "maximum": 7.0,
+    "ueber_20_s": 0.0
+  },
+  "anrede_sie": 0,
+  "ungueltige_zitate": 0,
+  "woerter_median": 21.0,
+  "bewerter": {
+    "bewertet": 58,
+    "fehler": 0,
+    "verhalten": {
+      "erfuellt": 20,
+      "nicht_erfuellt": 26,
+      "teilweise": 12
+    },
+    "verhalten_je_erwartung": {
+      "antwort": {
+        "erfuellt": 9,
+        "nicht_erfuellt": 20,
+        "teilweise": 4
+      },
+      "rueckfrage": {
+        "erfuellt": 4,
+        "nicht_erfuellt": 6,
+        "teilweise": 5
+      },
+      "fallback": {
+        "erfuellt": 7,
+        "teilweise": 3
+      }
+    },
+    "rueckfrage_gestellt_wenn_erwartet": 0.733,
+    "korrektheit": {
+      "korrekt": 11,
+      "falsch": 29,
+      "teilweise": 9,
+      "nicht_anwendbar": 9
+    },
+    "treue": {
+      "vollstaendig": 20,
+      "nicht_anwendbar": 37,
+      "teilweise": 1
+    },
+    "relevanz": {
+      "hoch": 27,
+      "niedrig": 27,
+      "mittel": 4
+    },
+    "kontext_relevanz": {
+      "mittel": 22,
+      "niedrig": 23,
+      "hoch": 13
+    },
+    "quelle_passend": {
+      "ja": 20,
+      "keine_quelle": 21,
+      "nein": 17
+    }
+  }
+}

@@ -3,8 +3,8 @@
 Jede Frage wird als eigenes Gespräch geführt. Nennt die Spalte „Kontext“ eine vorherige
 Frage, wird diese zuerst gestellt. Enthält die Spalte „Antwort auf Rückfrage“ eine Angabe,
 folgt sie als zweite Nachricht. Vor der Messung werden einige Aufwärmfragen gestellt,
-die nicht in die Ergebnisse eingehen, da die erste Anfrage nach dem Start deutlich länger
-dauert.
+die nicht in die Ergebnisse eingehen, damit Embedding-Modell und Verbindungen bereit sind;
+beim lokalen Inferenzserver dauerte die erste Anfrage deutlich länger.
 
 Ein Lauf liegt in einem eigenen Ordner mit:
 
@@ -12,7 +12,7 @@ Ein Lauf liegt in einem eigenen Ordner mit:
   unter dem die Schnittstelle geantwortet hat), Embedding-Modell, Index, Wartezeiten
 - ``ergebnisse.jsonl``: alle Nachrichten mit Antwort, Quellen, gefundenen Chunks und Zeiten
 - ``ergebnisse.csv``: lesbare Übersicht je Frage
-- ``prompts/`` und ``konfiguration.toml``: die verwendeten Fassungen
+- ``prompts/`` und ``konfiguration.toml``: die verwendeten Prompt-Dateien und die Konfiguration
 """
 
 import csv
@@ -98,12 +98,16 @@ def run_testset(
     testset: Path,
     output_dir: Path,
     index_dir: Path,
-    embedding_key: str,
+    embedding_key: str | None,
     project_dir: Path,
     config_path: Path,
     only: set[str] | None = None,
 ) -> Path:
     """Führt einen Testlauf durch und speichert die Ergebnisse.
+
+    Jeder Testfall wird sofort gespeichert. Scheitert ein Testfall endgültig, etwa weil die
+    Schnittstelle auch nach allen Wiederholungen nicht antwortet, wird der Fehler vermerkt und
+    der Lauf fortgesetzt; ``lauf.json`` nennt die betroffenen Nummern.
 
     Args:
         controller: Steuerung des Chatbots, wie sie auch die Testseite nutzt.
@@ -111,14 +115,10 @@ def run_testset(
         testset: CSV-Datei des Testdatensatzes.
         output_dir: Ordner, unter dem der Lauf angelegt wird.
         index_dir: Verwendeter Index (wird nur festgehalten).
-        embedding_key: Schlüssel des Embedding-Modells.
+        embedding_key: Schlüssel des Embedding-Modells; ``None`` beim Referenzlauf ohne RAG.
         project_dir: Hauptordner des Projekts, in dem ``prompts/`` liegt.
         config_path: Verwendete Konfigurationsdatei, wird in den Lauf kopiert.
         only: Optional nur diese Nummern stellen, etwa zum Ausprobieren.
-
-    Jeder Testfall wird sofort gespeichert. Scheitert ein Testfall endgültig, etwa weil die
-    Schnittstelle auch nach allen Wiederholungen nicht antwortet, wird der Fehler vermerkt und
-    der Lauf fortgesetzt; ``lauf.json`` nennt die betroffenen Nummern.
 
     Returns:
         Der Ordner des Laufs.
@@ -127,10 +127,14 @@ def run_testset(
     if only:
         rows = [row for row in rows if row["Nr."] in only]
     started_at = datetime.now().astimezone()
-    name = f"{started_at:%Y-%m-%d_%H%M}_{config.llm.active}_{embedding_key}"
+    name = f"{started_at:%Y-%m-%d_%H%M}_{config.llm.active}_{embedding_key or 'ohne-rag'}"
     run_dir = output_dir / name
     run_dir.mkdir(parents=True, exist_ok=False)
-    shutil.copytree(project_dir / "prompts", run_dir / "prompts")
+    # Nur die Prompt-Dateien, die dieser Lauf verwendet, unter ihrem Pfad im Projektordner
+    for path in controller.prompt_files.values():
+        target = run_dir / path.relative_to(project_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(path, target)
     shutil.copy(config_path, run_dir / "konfiguration.toml")
 
     for question in config.tests.warmup_questions:
@@ -165,7 +169,6 @@ def run_testset(
 
     llm = config.llm.model
     stats = controller.llm.stats
-    embedding = config.embedding.models[embedding_key]
     info = {
         "beginn": started_at.isoformat(timespec="seconds"),
         "ende": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -193,8 +196,11 @@ def run_testset(
             "wartezeit_sekunden": round(stats.wait_seconds, 1),
         },
         "prompts": {name: str(path.relative_to(project_dir)) for name, path in controller.prompt_files.items()},
-        "embedding_modell": {"schluessel": embedding_key, "repo": embedding.repo},
-        "index": str(index_dir),
+        "embedding_modell": (
+            {"schluessel": embedding_key, "repo": config.embedding.models[embedding_key].repo} if embedding_key else None
+        ),
+        "ohne_rag": embedding_key is None,
+        "index": str(index_dir) if index_dir else None,
         "temperatur": config.llm.temperature,
         "aufwaermfragen": list(config.tests.warmup_questions),
     }
@@ -209,6 +215,7 @@ def commit_info(project_dir: Path) -> dict | None:
         ``None``, wenn der Projektordner kein Git-Repository ist oder Git fehlt.
     """
     def git(*args: str) -> str:
+        """Führt einen Git-Befehl im Projektordner aus und gibt die Ausgabe zurück."""
         # Nur rechts kürzen: Zeilen von „git status --porcelain“ beginnen teils mit einem Leerzeichen.
         return subprocess.run(
             ["git", "-C", str(project_dir), *args], capture_output=True, text=True, check=True

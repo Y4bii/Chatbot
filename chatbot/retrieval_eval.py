@@ -56,7 +56,7 @@ def _results(retriever: HybridRetriever, ids: list[str], dense: list[str], lexic
     """Wandelt eine Liste von Chunk-IDs in Suchergebnisse mit beiden Rangplätzen um."""
     return [
         RetrievedChunk(
-            chunk=retriever._chunks[chunk_id],
+            chunk=retriever.chunk(chunk_id),
             score=0.0,
             dense_rank=dense.index(chunk_id) + 1 if chunk_id in dense else None,
             lexical_rank=lexical.index(chunk_id) + 1 if chunk_id in lexical else None,
@@ -74,15 +74,15 @@ def rankings(retriever: HybridRetriever, query: str, top_k: int) -> dict[str, di
     """
     candidates = retriever.config.candidates
     started = time.perf_counter()
-    embedding, wait = retriever._embedder.embed_query(query)
-    dense = [chunk_id for chunk_id, _ in retriever._vector_index.search(embedding, DEPTH)]
+    embedding, wait = retriever.embedder.embed_query(query)
+    dense = [chunk_id for chunk_id, _ in retriever.vector_index.search(embedding, DEPTH)]
     # Ohne Wartezeit der Drosselung, die nur bei vielen Anfragen in Folge anfällt
     dense_seconds = time.perf_counter() - started - wait
     started = time.perf_counter()
-    lexical = [chunk_id for chunk_id, _ in retriever._keyword_index.search(query, DEPTH)]
+    lexical = [chunk_id for chunk_id, _ in retriever.keyword_index.search(query, DEPTH)]
     lexical_seconds = time.perf_counter() - started
     # Für die hybride Suche wie im Chatbot je Verfahren nur die konfigurierten Kandidaten
-    dense_candidates = [chunk_id for chunk_id, _ in retriever._vector_index.search(embedding, candidates)]
+    dense_candidates = [chunk_id for chunk_id, _ in retriever.vector_index.search(embedding, candidates)]
     fused = [chunk_id for chunk_id, _ in reciprocal_rank_fusion([dense_candidates, lexical[:candidates]], retriever.config.rrf_k)]
 
     lists = {"bm25": (lexical, lexical_seconds), "dicht": (dense, dense_seconds), "hybrid": (fused, dense_seconds + lexical_seconds)}
@@ -100,6 +100,11 @@ def rankings(retriever: HybridRetriever, query: str, top_k: int) -> dict[str, di
 def first_hit(results: list[RetrievedChunk], reference: str) -> int | None:
     """Rang des ersten Chunks mit der Adresse der Musterquelle, sonst ``None``."""
     return next((rank for rank, result in enumerate(results, start=1) if normalize_url(result.chunk.url) == reference), None)
+
+
+def _passed_hit(case: dict, key: str) -> bool:
+    """Ist die Musterquelle unter den übergebenen Chunks des Verfahrens ``key``?"""
+    return case["verfahren"][key]["rang_uebergeben"] is not None
 
 
 def mcnemar_exact(only_first: int, only_second: int) -> float:
@@ -197,9 +202,8 @@ def compare_retrieval(
     pairs = []
     for i, first in enumerate(keys):
         for second in keys[i + 1 :]:
-            hit = lambda case, key: case["verfahren"][key]["rang_uebergeben"] is not None  # noqa: E731
-            only_first = sum(hit(c, first) and not hit(c, second) for c in cases)
-            only_second = sum(hit(c, second) and not hit(c, first) for c in cases)
+            only_first = sum(_passed_hit(c, first) and not _passed_hit(c, second) for c in cases)
+            only_second = sum(_passed_hit(c, second) and not _passed_hit(c, first) for c in cases)
             pairs.append({
                 "verfahren": [first, second],
                 "nur_erstes": only_first,

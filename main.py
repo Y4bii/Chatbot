@@ -9,8 +9,10 @@ Beispiele::
     uv run python main.py search "Wann ist die Rückmeldung?" --index data/index/2026-11-15
     uv run python main.py test --index data/index/2026-11-15 --only 2 33
     uv run python main.py test --index data/index/2026-11-15 --model gemma4-31b
+    uv run python main.py test --ohne-rag
     uv run python main.py grade --run technische-tests/laeufe/<lauf> --dry-run
     uv run python main.py retrieval --index data/index/2026-11-15
+    uv run python main.py compare
 """
 
 import argparse
@@ -93,7 +95,7 @@ def prepare(args: argparse.Namespace) -> None:
 
 def build_index(args: argparse.Namespace) -> None:
     """Baut den Stichwortindex und je Embedding-Modell einen Vektorindex und misst die Dauer."""
-    # Erst hier importiert, da PyTorch und die Modelle nur für diesen Befehl benötigt werden
+    # Erst hier importiert, da die Embedding-Modelle nur für diesen Befehl benötigt werden
     from chatbot.embedding import create_embedder
     from chatbot.index import KeywordIndex, VectorIndex, load_chunks, save_chunks
 
@@ -222,8 +224,17 @@ def test(args: argparse.Namespace) -> None:
     from chatbot.testrun import run_testset
 
     config = with_active_model(load_config(args.config), args.model)
-    embedding_key = args.embedding or config.embedding.active
-    controller = Controller(config, HybridRetriever(args.index, config, embedding_key), LLMClient(config.llm))
+    if args.ohne_rag:
+        # Referenz: das Sprachmodell antwortet ohne Suche und ohne Regeln der Steuerung.
+        from chatbot.baseline import BaselineChat
+
+        embedding_key = None
+        controller = BaselineChat(config, LLMClient(config.llm))
+    else:
+        if args.index is None:
+            raise SystemExit("Bitte den Ordner der Indizes mit --index angeben.")
+        embedding_key = args.embedding or config.embedding.active
+        controller = Controller(config, HybridRetriever(args.index, config, embedding_key), LLMClient(config.llm))
     run_dir = run_testset(
         controller,
         config,
@@ -253,6 +264,23 @@ def retrieval(args: argparse.Namespace) -> None:
     )
     print((run_dir / "kennzahlen.csv").read_text(encoding="utf-8-sig"))
     print(f"Vergleich gespeichert unter {run_dir}")
+
+
+def compare(args: argparse.Namespace) -> None:
+    """Vergleicht bewertete Testläufe über alle Testfragen und schreibt die Tabellen."""
+    from chatbot.comparison import compare_runs
+
+    config = load_config(args.config)
+    runs_dir = PROJECT_DIR / config.tests.runs_dir
+    # Ohne Angabe alle vollständig bewerteten Läufe
+    run_dirs = args.runs or sorted(
+        path.parent
+        for path in runs_dir.glob("*/bewertung.json")
+        if json.loads(path.read_text(encoding="utf-8")).get("vollstaendig")
+    )
+    output_dir = compare_runs(run_dirs, args.output or PROJECT_DIR / "technische-tests" / "vergleich", PROJECT_DIR)
+    print((output_dir / "gesamtuebersicht.csv").read_text(encoding="utf-8-sig"))
+    print(f"Vergleich gespeichert unter {output_dir}")
 
 
 def grade(args: argparse.Namespace) -> None:
@@ -340,8 +368,11 @@ def main() -> None:
     web_parser.set_defaults(handler=web)
 
     test_parser = commands.add_parser("test", help="Testdatensatz durchlaufen")
-    test_parser.add_argument("--index", type=Path, required=True, help="Ordner der Indizes")
+    test_parser.add_argument("--index", type=Path, help="Ordner der Indizes (nicht nötig mit --ohne-rag)")
     test_parser.add_argument("--embedding", help="Embedding-Modell (Standard: aktives Modell)")
+    test_parser.add_argument(
+        "--ohne-rag", action="store_true", help="Referenz: Sprachmodell ohne Suche, Auszüge und Regeln der Steuerung"
+    )
     test_parser.add_argument("--model", help="Sprachmodell aus [llm.models] (Standard: aktives Modell)")
     test_parser.add_argument("--testset", type=Path, help="Testdatensatz (Standard: aus der Konfiguration)")
     test_parser.add_argument("--only", nargs="+", help="nur diese Nummern, z. B. 2 33 oder E8")
@@ -356,6 +387,11 @@ def main() -> None:
     retrieval_parser.add_argument("--testset", type=Path, help="Testdatensatz (Standard: aus der Konfiguration)")
     retrieval_parser.add_argument("--output", type=Path, help="Zielordner (Standard: technische-tests/retrieval)")
     retrieval_parser.set_defaults(handler=retrieval)
+
+    compare_parser = commands.add_parser("compare", help="Bewertete Testläufe vergleichen (Kategorien je Testfrage)")
+    compare_parser.add_argument("--runs", type=Path, nargs="+", help="Ordner der Läufe (Standard: alle bewerteten)")
+    compare_parser.add_argument("--output", type=Path, help="Zielordner (Standard: technische-tests/vergleich)")
+    compare_parser.set_defaults(handler=compare)
 
     grade_parser = commands.add_parser("grade", help="Testlauf bewerten (Bewerter-LLM und eigene Kennzahlen)")
     grade_parser.add_argument("--run", type=Path, required=True, help="Ordner des Testlaufs")

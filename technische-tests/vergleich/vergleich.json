@@ -1,0 +1,766 @@
+{
+  "erstellt": "2026-12-08T16:03:33+01:00",
+  "commit": {
+    "hash": "05f2134889546cdb83fd24ed7697da6099ed6192",
+    "nicht_eingecheckt": [
+      ".env.example",
+      ".gitignore",
+      "README.md",
+      "chatbot/api.py",
+      "chatbot/controller.py",
+      "chatbot/derived.py",
+      "chatbot/grading.py",
+      "chatbot/index.py",
+      "chatbot/preprocessing.py",
+      "chatbot/retrieval.py",
+      "chatbot/retrieval_eval.py",
+      "chatbot/testrun.py",
+      "config/uzl.toml",
+      "main.py",
+      "pyproject.toml",
+      "technische-tests/laeufe/2026-11-17_0723_apertus_nomic/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/prompts/context.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/prompts/gemma4-31b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/prompts/gemma4-31b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/prompts/mistral-35-medium-128b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/prompts/qwen3.5-397b-a17b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/prompts/qwen3.5-397b-a17b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/prompts/system.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/prompts/context.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/prompts/mistral-35-medium-128b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/prompts/qwen3.5-397b-a17b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/prompts/qwen3.5-397b-a17b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/prompts/qwen3.8-27b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/prompts/qwen3.8-27b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/prompts/system.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/prompts/context.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/prompts/gemma4-31b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/prompts/gemma4-31b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/prompts/qwen3.5-397b-a17b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/prompts/qwen3.5-397b-a17b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/prompts/qwen3.8-27b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/prompts/qwen3.8-27b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/prompts/context.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/prompts/gemma4-31b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/prompts/gemma4-31b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/prompts/mistral-35-medium-128b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/prompts/qwen3.8-27b/context.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/prompts/qwen3.8-27b/system.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/prompts/system.txt",
+      "uv.lock",
+      "web/chat.css",
+      "web/chat.js",
+      "web/index.html",
+      "chatbot/baseline.py",
+      "chatbot/comparison.py",
+      "prompts/ohne_rag.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1447_qwen3.8-27b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewerter-prompt.txt",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.csv",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.json",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.jsonl",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/bewertung.log",
+      "technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/kennzahlen.json",
+      "technische-tests/laeufe/2026-12-07_1553_qwen3.8-27b_e5/",
+      "technische-tests/laeufe/2026-12-08_1436_qwen3.8-27b_ohne-rag/",
+      "technische-tests/vergleich/"
+    ]
+  },
+  "testfragen": 58,
+  "kategorien": [
+    "korrekt",
+    "teilweise",
+    "falsch",
+    "Verweis, Stelle lag vor",
+    "Verweis, Stelle fehlte",
+    "nicht beantwortbar: richtig",
+    "nicht beantwortbar: Antwort erfunden"
+  ],
+  "kennzahlen": {
+    "richtig für Nutzende": [
+      "korrekt",
+      "nicht beantwortbar: richtig"
+    ],
+    "richtig für das Sprachmodell": [
+      "Verweis, Stelle fehlte",
+      "korrekt",
+      "nicht beantwortbar: richtig"
+    ],
+    "falsch oder erfunden": [
+      "falsch",
+      "nicht beantwortbar: Antwort erfunden"
+    ]
+  },
+  "laeufe": [
+    {
+      "ordner": "2026-11-17_0723_apertus_nomic",
+      "modell": "apertus",
+      "art": "mit RAG",
+      "embedding": "nomic",
+      "datum": "2026-11-17",
+      "kategorien": {
+        "korrekt": 8,
+        "teilweise": 22,
+        "falsch": 14,
+        "Verweis, Stelle lag vor": 1,
+        "Verweis, Stelle fehlte": 3,
+        "nicht beantwortbar: richtig": 5,
+        "nicht beantwortbar: Antwort erfunden": 5
+      },
+      "kennzahlen": {
+        "richtig für Nutzende": 13,
+        "richtig für das Sprachmodell": 16,
+        "falsch oder erfunden": 19
+      }
+    },
+    {
+      "ordner": "2026-12-02_1447_qwen3.8-27b_e5",
+      "modell": "qwen3.8-27b",
+      "art": "mit RAG",
+      "embedding": "e5",
+      "datum": "2026-12-02",
+      "kategorien": {
+        "korrekt": 11,
+        "teilweise": 8,
+        "falsch": 2,
+        "Verweis, Stelle lag vor": 12,
+        "Verweis, Stelle fehlte": 15,
+        "nicht beantwortbar: richtig": 10,
+        "nicht beantwortbar: Antwort erfunden": 0
+      },
+      "kennzahlen": {
+        "richtig für Nutzende": 21,
+        "richtig für das Sprachmodell": 36,
+        "falsch oder erfunden": 2
+      }
+    },
+    {
+      "ordner": "2026-12-02_1453_gemma4-31b_e5",
+      "modell": "gemma4-31b",
+      "art": "mit RAG",
+      "embedding": "e5",
+      "datum": "2026-12-02",
+      "kategorien": {
+        "korrekt": 10,
+        "teilweise": 14,
+        "falsch": 6,
+        "Verweis, Stelle lag vor": 7,
+        "Verweis, Stelle fehlte": 11,
+        "nicht beantwortbar: richtig": 9,
+        "nicht beantwortbar: Antwort erfunden": 1
+      },
+      "kennzahlen": {
+        "richtig für Nutzende": 19,
+        "richtig für das Sprachmodell": 30,
+        "falsch oder erfunden": 7
+      }
+    },
+    {
+      "ordner": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "modell": "mistral-35-medium-128b",
+      "art": "mit RAG",
+      "embedding": "e5",
+      "datum": "2026-12-02",
+      "kategorien": {
+        "korrekt": 9,
+        "teilweise": 18,
+        "falsch": 5,
+        "Verweis, Stelle lag vor": 6,
+        "Verweis, Stelle fehlte": 10,
+        "nicht beantwortbar: richtig": 7,
+        "nicht beantwortbar: Antwort erfunden": 3
+      },
+      "kennzahlen": {
+        "richtig für Nutzende": 16,
+        "richtig für das Sprachmodell": 26,
+        "falsch oder erfunden": 8
+      }
+    },
+    {
+      "ordner": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "modell": "qwen3.5-397b-a17b",
+      "art": "mit RAG",
+      "embedding": "e5",
+      "datum": "2026-12-02",
+      "kategorien": {
+        "korrekt": 11,
+        "teilweise": 10,
+        "falsch": 4,
+        "Verweis, Stelle lag vor": 11,
+        "Verweis, Stelle fehlte": 12,
+        "nicht beantwortbar: richtig": 10,
+        "nicht beantwortbar: Antwort erfunden": 0
+      },
+      "kennzahlen": {
+        "richtig für Nutzende": 21,
+        "richtig für das Sprachmodell": 33,
+        "falsch oder erfunden": 4
+      }
+    },
+    {
+      "ordner": "2026-12-07_1553_qwen3.8-27b_e5",
+      "modell": "qwen3.8-27b",
+      "art": "mit RAG",
+      "embedding": "e5",
+      "datum": "2026-12-07",
+      "kategorien": {
+        "korrekt": 11,
+        "teilweise": 8,
+        "falsch": 2,
+        "Verweis, Stelle lag vor": 12,
+        "Verweis, Stelle fehlte": 15,
+        "nicht beantwortbar: richtig": 10,
+        "nicht beantwortbar: Antwort erfunden": 0
+      },
+      "kennzahlen": {
+        "richtig für Nutzende": 21,
+        "richtig für das Sprachmodell": 36,
+        "falsch oder erfunden": 2
+      }
+    },
+    {
+      "ordner": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "modell": "qwen3.8-27b",
+      "art": "ohne RAG",
+      "embedding": "–",
+      "datum": "2026-12-08",
+      "kategorien": {
+        "korrekt": 0,
+        "teilweise": 10,
+        "falsch": 38,
+        "Verweis, Stelle lag vor": 0,
+        "Verweis, Stelle fehlte": 0,
+        "nicht beantwortbar: richtig": 0,
+        "nicht beantwortbar: Antwort erfunden": 10
+      },
+      "kennzahlen": {
+        "richtig für Nutzende": 0,
+        "richtig für das Sprachmodell": 0,
+        "falsch oder erfunden": 48
+      }
+    }
+  ],
+  "paarvergleiche": [
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1447_qwen3.8-27b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 3,
+      "nur_b": 11,
+      "p_mcnemar": 0.057373046875
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1447_qwen3.8-27b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 1,
+      "nur_b": 21,
+      "p_mcnemar": 1.0967254638671875e-05
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1447_qwen3.8-27b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 17,
+      "nur_b": 0,
+      "p_mcnemar": 1.52587890625e-05
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1453_gemma4-31b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 4,
+      "nur_b": 10,
+      "p_mcnemar": 0.1795654296875
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1453_gemma4-31b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 2,
+      "nur_b": 16,
+      "p_mcnemar": 0.001312255859375
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1453_gemma4-31b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 16,
+      "nur_b": 4,
+      "p_mcnemar": 0.01181793212890625
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 6,
+      "nur_b": 9,
+      "p_mcnemar": 0.60723876953125
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 4,
+      "nur_b": 14,
+      "p_mcnemar": 0.0308837890625
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 16,
+      "nur_b": 5,
+      "p_mcnemar": 0.02660369873046875
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 4,
+      "nur_b": 12,
+      "p_mcnemar": 0.076812744140625
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 2,
+      "nur_b": 19,
+      "p_mcnemar": 0.00022125244140625
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 18,
+      "nur_b": 3,
+      "p_mcnemar": 0.0014896392822265625
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 3,
+      "nur_b": 11,
+      "p_mcnemar": 0.057373046875
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 1,
+      "nur_b": 21,
+      "p_mcnemar": 1.0967254638671875e-05
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 17,
+      "nur_b": 0,
+      "p_mcnemar": 1.52587890625e-05
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 13,
+      "nur_b": 0,
+      "p_mcnemar": 0.000244140625
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 16,
+      "nur_b": 0,
+      "p_mcnemar": 3.0517578125e-05
+    },
+    {
+      "lauf_a": "2026-11-17_0723_apertus_nomic",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 3,
+      "nur_b": 32,
+      "p_mcnemar": 4.176981747150421e-07
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1453_gemma4-31b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 4,
+      "nur_b": 2,
+      "p_mcnemar": 0.6875
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1453_gemma4-31b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 8,
+      "nur_b": 2,
+      "p_mcnemar": 0.109375
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1453_gemma4-31b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 1,
+      "nur_b": 6,
+      "p_mcnemar": 0.125
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 8,
+      "nur_b": 3,
+      "p_mcnemar": 0.2265625
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 12,
+      "nur_b": 2,
+      "p_mcnemar": 0.012939453125
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 1,
+      "nur_b": 7,
+      "p_mcnemar": 0.0703125
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 1,
+      "nur_b": 1,
+      "p_mcnemar": 1.0
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 4,
+      "nur_b": 1,
+      "p_mcnemar": 0.375
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 1,
+      "nur_b": 3,
+      "p_mcnemar": 0.625
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 0,
+      "nur_b": 0,
+      "p_mcnemar": 1.0
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 0,
+      "nur_b": 0,
+      "p_mcnemar": 1.0
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 0,
+      "nur_b": 0,
+      "p_mcnemar": 1.0
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 21,
+      "nur_b": 0,
+      "p_mcnemar": 9.5367431640625e-07
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 36,
+      "nur_b": 0,
+      "p_mcnemar": 2.9103830456733704e-11
+    },
+    {
+      "lauf_a": "2026-12-02_1447_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 0,
+      "nur_b": 46,
+      "p_mcnemar": 2.842170943040401e-14
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 7,
+      "nur_b": 4,
+      "p_mcnemar": 0.548828125
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 9,
+      "nur_b": 5,
+      "p_mcnemar": 0.4239501953125
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 4,
+      "nur_b": 5,
+      "p_mcnemar": 1.0
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 1,
+      "nur_b": 3,
+      "p_mcnemar": 0.625
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 1,
+      "nur_b": 4,
+      "p_mcnemar": 0.375
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 4,
+      "nur_b": 1,
+      "p_mcnemar": 0.375
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 2,
+      "nur_b": 4,
+      "p_mcnemar": 0.6875
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 2,
+      "nur_b": 8,
+      "p_mcnemar": 0.109375
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 6,
+      "nur_b": 1,
+      "p_mcnemar": 0.125
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 19,
+      "nur_b": 0,
+      "p_mcnemar": 3.814697265625e-06
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 30,
+      "nur_b": 0,
+      "p_mcnemar": 1.862645149230957e-09
+    },
+    {
+      "lauf_a": "2026-12-02_1453_gemma4-31b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 3,
+      "nur_b": 44,
+      "p_mcnemar": 2.4647306418046355e-10
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 4,
+      "nur_b": 9,
+      "p_mcnemar": 0.266845703125
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 5,
+      "nur_b": 12,
+      "p_mcnemar": 0.143463134765625
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 6,
+      "nur_b": 2,
+      "p_mcnemar": 0.2890625
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 3,
+      "nur_b": 8,
+      "p_mcnemar": 0.2265625
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 2,
+      "nur_b": 12,
+      "p_mcnemar": 0.012939453125
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 7,
+      "nur_b": 1,
+      "p_mcnemar": 0.0703125
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 16,
+      "nur_b": 0,
+      "p_mcnemar": 3.0517578125e-05
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 26,
+      "nur_b": 0,
+      "p_mcnemar": 2.9802322387695312e-08
+    },
+    {
+      "lauf_a": "2026-12-02_1458_mistral-35-medium-128b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 1,
+      "nur_b": 41,
+      "p_mcnemar": 1.9554136088117957e-11
+    },
+    {
+      "lauf_a": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 1,
+      "nur_b": 1,
+      "p_mcnemar": 1.0
+    },
+    {
+      "lauf_a": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 1,
+      "nur_b": 4,
+      "p_mcnemar": 0.375
+    },
+    {
+      "lauf_a": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "lauf_b": "2026-12-07_1553_qwen3.8-27b_e5",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 3,
+      "nur_b": 1,
+      "p_mcnemar": 0.625
+    },
+    {
+      "lauf_a": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 21,
+      "nur_b": 0,
+      "p_mcnemar": 9.5367431640625e-07
+    },
+    {
+      "lauf_a": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 33,
+      "nur_b": 0,
+      "p_mcnemar": 2.3283064365386963e-10
+    },
+    {
+      "lauf_a": "2026-12-02_1504_qwen3.5-397b-a17b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 1,
+      "nur_b": 45,
+      "p_mcnemar": 1.3358203432289883e-12
+    },
+    {
+      "lauf_a": "2026-12-07_1553_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für Nutzende",
+      "nur_a": 21,
+      "nur_b": 0,
+      "p_mcnemar": 9.5367431640625e-07
+    },
+    {
+      "lauf_a": "2026-12-07_1553_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "richtig für das Sprachmodell",
+      "nur_a": 36,
+      "nur_b": 0,
+      "p_mcnemar": 2.9103830456733704e-11
+    },
+    {
+      "lauf_a": "2026-12-07_1553_qwen3.8-27b_e5",
+      "lauf_b": "2026-12-08_1436_qwen3.8-27b_ohne-rag",
+      "kennzahl": "falsch oder erfunden",
+      "nur_a": 0,
+      "nur_b": 46,
+      "p_mcnemar": 2.842170943040401e-14
+    }
+  ]
+}

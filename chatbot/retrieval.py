@@ -71,6 +71,27 @@ class HybridRetriever:
         # Wartezeit der letzten Suche je Thread (Drosselung beim Embedding über die Plattform)
         self._local = threading.local()
 
+    # Zugriffe auf die einzelnen Bestandteile, etwa für den Vergleich der Suchverfahren
+
+    @property
+    def embedder(self):
+        """Das Embedding-Modell für die Anfragen."""
+        return self._embedder
+
+    @property
+    def vector_index(self) -> VectorIndex:
+        """Der Vektorindex der dichten Suche."""
+        return self._vector_index
+
+    @property
+    def keyword_index(self) -> KeywordIndex:
+        """Der Stichwortindex der lexikalischen Suche."""
+        return self._keyword_index
+
+    def chunk(self, chunk_id: str) -> Chunk:
+        """Der Chunk zu einer ID."""
+        return self._chunks[chunk_id]
+
     @property
     def last_wait(self) -> float:
         """Wartezeit beim Einbetten der Anfrage in der letzten Suche dieses Threads."""

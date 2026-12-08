@@ -109,6 +109,7 @@ class KeywordIndex:
         self._ids: list[str] = []
 
     def _tokenize(self, texts: list[str]) -> list[list[str]]:
+        """Zerlegt Texte in Wörter, ohne Stoppwörter und auf den Wortstamm zurückgeführt."""
         return bm25s.tokenize(
             texts, stopwords=self._stopwords, stemmer=self._stemmer, return_ids=False, show_progress=False
         )

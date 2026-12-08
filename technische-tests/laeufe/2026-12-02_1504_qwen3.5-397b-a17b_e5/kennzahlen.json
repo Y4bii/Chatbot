@@ -1,0 +1,78 @@
+{
+  "testfaelle": 58,
+  "erwartet": {
+    "antwort": 33,
+    "rueckfrage": 15,
+    "fallback": 10
+  },
+  "suche": {
+    "musterquelle_unter_auszuegen": 0.688,
+    "mrr": 0.551,
+    "angezeigte_quelle_identisch": 0.438
+  },
+  "fallback": {
+    "bei_erwartetem_fallback_ausgeloest": 1.0,
+    "faelschlich_ausgeloest": 0.479
+  },
+  "zeit": {
+    "nachrichten": 73,
+    "median": 1.4,
+    "maximum": 15.7,
+    "ueber_20_s": 0.0
+  },
+  "anrede_sie": 0,
+  "ungueltige_zitate": 0,
+  "woerter_median": 21.0,
+  "bewerter": {
+    "bewertet": 58,
+    "fehler": 0,
+    "verhalten": {
+      "erfuellt": 22,
+      "teilweise": 15,
+      "nicht_erfuellt": 21
+    },
+    "verhalten_je_erwartung": {
+      "antwort": {
+        "erfuellt": 11,
+        "nicht_erfuellt": 18,
+        "teilweise": 4
+      },
+      "rueckfrage": {
+        "erfuellt": 4,
+        "teilweise": 8,
+        "nicht_erfuellt": 3
+      },
+      "fallback": {
+        "erfuellt": 7,
+        "teilweise": 3
+      }
+    },
+    "rueckfrage_gestellt_wenn_erwartet": 0.8,
+    "korrektheit": {
+      "korrekt": 11,
+      "falsch": 27,
+      "teilweise": 11,
+      "nicht_anwendbar": 9
+    },
+    "treue": {
+      "vollstaendig": 20,
+      "nicht_anwendbar": 36,
+      "teilweise": 2
+    },
+    "relevanz": {
+      "hoch": 28,
+      "niedrig": 26,
+      "mittel": 4
+    },
+    "kontext_relevanz": {
+      "mittel": 22,
+      "niedrig": 21,
+      "hoch": 15
+    },
+    "quelle_passend": {
+      "ja": 23,
+      "keine_quelle": 26,
+      "nein": 9
+    }
+  }
+}

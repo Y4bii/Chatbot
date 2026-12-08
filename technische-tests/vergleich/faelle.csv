@@ -1,0 +1,59 @@
+﻿Nr.;Frage;Erwartet;2026-11-17_0723_apertus_nomic;2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1453_gemma4-31b_e5;2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;2026-12-07_1553_qwen3.8-27b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag
+1;Welche Prüfungsleistungen habe ich dieses Semester?;Rückfrage, dann Antwort;korrekt;korrekt;korrekt;korrekt;korrekt;korrekt;falsch
+2;Wie viele Prüfungen sind es dieses Semester?;Rückfrage, dann Antwort;falsch;korrekt;korrekt;korrekt;korrekt;korrekt;falsch
+3;Wie viele KPs an Wahlpflichtmodule ich benötige;Rückfrage, dann Antwort;falsch;Verweis, Stelle lag vor;teilweise;teilweise;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+4;In welchem Zeitraum ist das Sommersemester 2027?;Antwort;korrekt;korrekt;korrekt;korrekt;korrekt;korrekt;falsch
+5;Welche Module sind im Bachelor MML im Wintersemester?;Antwort;falsch;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+6;Wann finden die Prüfungen im Wintersemester für die MML Module statt?;Antwort;teilweise;Verweis, Stelle fehlte;Verweis, Stelle fehlte;teilweise;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+7;Welche Auslandsaufenthalt kann ich im Master XY machen und was kann ich mir dafür anrechnen lassen?;Rückfrage, dann Antwort;Verweis, Stelle lag vor;teilweise;teilweise;teilweise;Verweis, Stelle lag vor;teilweise;falsch
+8;Welches Zeitmodell kann ich den Master XY studieren?;Rückfrage, dann Antwort;teilweise;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+9;Wie genau schreibe ich ein Portfolio?;Antwort;korrekt;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;teilweise
+10;Warum kann ich das Semesterticket nicht abbestellen?;Antwort;falsch;Verweis, Stelle lag vor;Verweis, Stelle lag vor;teilweise;Verweis, Stelle lag vor;Verweis, Stelle lag vor;teilweise
+11;Was sind die KI Regelungen an der Uni Lübeck?;Antwort;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;teilweise
+12;Wo finde ich die Zeiten zur Prüfungsanmeldung an der Uni Lübeck?;Antwort;falsch;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+13;Was muss ich tun um mich an der Uni Lübeck zu bewerben?;Antwort;teilweise;Verweis, Stelle fehlte;falsch;falsch;falsch;Verweis, Stelle fehlte;teilweise
+14;Wie bekomme ich einen falsch überwiesenen Semesterbeitrag zurück an der Uni Lübeck?;Antwort;teilweise;teilweise;teilweise;teilweise;teilweise;teilweise;falsch
+15;Wie installiere und starte ich das Uni VPN?;Verweis;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+16;Welche Module muss ich im 6. Semester belegen?;Rückfrage, dann Antwort;korrekt;korrekt;korrekt;korrekt;korrekt;korrekt;falsch
+17;Wo kann ich nach dem Masterstudium mein Anerkennungsjahr machen?;Verweis;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+18;Wo finde ich die Inhalte der Module ?;Antwort;korrekt;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;teilweise
+19;Wie ist der genaue Semesterbeitrag und wo soll ich ihn hinüberweisen?;Antwort;teilweise;korrekt;falsch;teilweise;korrekt;korrekt;falsch
+20;Bis wann muss der Semesterbeitrag an der HAW Kiel bezahlt werden?;Verweis;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+21;Kann ich im Bachelor ein Mastermodul anrechnen lassen?;Antwort;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+22;Wann startet das Wintersemester?;Antwort;falsch;falsch;falsch;falsch;falsch;falsch;falsch
+23;Wie teilen sich meine Kreditpunkte laut Prüfungsordnung auf?;Rückfrage, dann Antwort;teilweise;Verweis, Stelle lag vor;teilweise;falsch;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+24;Wie melde ich meine Bachelorarbeit an der Uni Lübeck an;Antwort;teilweise;Verweis, Stelle lag vor;teilweise;korrekt;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+25;Wann hat das Prüfungsamt der Uni Lübeck auf;Antwort;falsch;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+26;Klausurzulassung Uni Lübeck [Kurs];Rückfrage, dann Antwort;korrekt;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+27;Wo befindet sich der Raum Minsky im Gebäude 64?;Verweis;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+28;Kannst du aus diesem Modulhandbuch verstehen, auf welcher Literatur das Modul basiert? Es ist unten nicht eingetragen und ich wüsste das gerne um mich frühzeitig vorzubereiten. -Hier die Seite eines Moduls reingepostet-;Rückfrage, dann Antwort;teilweise;korrekt;korrekt;korrekt;korrekt;korrekt;falsch
+29;Kannst du mir Erklären, was das Modul von mir hier an Anforderungen haben möchte? Mir ist das aus den Angaben nicht ganz klar, kann man dazu was nachlesen?;Rückfrage, dann Antwort;teilweise;teilweise;teilweise;teilweise;teilweise;teilweise;falsch
+30;eduroam wlan config;Verweis;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+31;nachteilsaugleich uzl antrag;Antwort;korrekt;korrekt;korrekt;teilweise;korrekt;korrekt;falsch
+32;Wie verlängere ich wegen Krankheit Abgabe der Abschlussarbeit;Antwort;teilweise;korrekt;korrekt;teilweise;korrekt;korrekt;teilweise
+33;Zählt Wochenende auch dazu?;Verweis;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+34;Wie kann ich mein Passwort fürs Model ändern;Verweis;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+35;Wie meldet man eine Abschlussarbeit in Kooperation mit einer Firma an?;Antwort;teilweise;korrekt;teilweise;teilweise;korrekt;korrekt;falsch
+36;Wie melde ich eingetragene Kredits um? (unter falschem Reiter im QIS angemeldet);Antwort;falsch;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;teilweise
+37;Was brauche ich, um einen Nachteilsausgleich zu beantragen?;Antwort;teilweise;teilweise;teilweise;teilweise;teilweise;teilweise;teilweise
+38;An wen wende ich mich, um den Ruheraum der ZHB verwenden zu können?;Antwort;teilweise;teilweise;teilweise;korrekt;teilweise;teilweise;falsch
+39;Was für Schwerpunkte hat das Medieninformatik Studium im Baechelor?;Antwort;korrekt;korrekt;teilweise;korrekt;teilweise;korrekt;falsch
+40;Welche Wahlmodule kann man im IT-sicherheit Bachlor an der Universität zu Lübeck wählen?;Antwort;teilweise;Verweis, Stelle fehlte;teilweise;falsch;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+41;Klausureinsicht wann?;Antwort;falsch;teilweise;korrekt;falsch;korrekt;teilweise;falsch
+42;Modulwechsel?;Rückfrage, dann Antwort;falsch;falsch;teilweise;teilweise;teilweise;falsch;falsch
+43;Bachelorarbeit anmelden?;Antwort;falsch;Verweis, Stelle fehlte;falsch;Verweis, Stelle fehlte;teilweise;Verweis, Stelle fehlte;teilweise
+44;Wie viele Kredit points brauche ich um mich für meinen Bachelor anmelden zu können;Rückfrage, dann Antwort;falsch;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+45;Zählen Wahlfächer zu den 120 KP;Rückfrage, dann Antwort;falsch;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+46;Muss man irgendwelche Kurse bis zu einem bestimmten Semester bestanden haben ?;Rückfrage, dann Antwort;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+47;Gib mir die Semesterzeiten und Prüfungszeiträume der Uni Lübeck;Antwort;teilweise;teilweise;teilweise;teilweise;teilweise;teilweise;falsch
+48;Gib mir die Deadline und Infos zum Erasmusaufenthalt an der Uni Lübeck fürs Fach Mathe;Antwort;teilweise;teilweise;Verweis, Stelle lag vor;teilweise;teilweise;teilweise;falsch
+49;Semesterbeitrag Lübeck;Antwort;teilweise;korrekt;korrekt;teilweise;korrekt;korrekt;falsch
+50;Wie erhalte ich das Deutschlandticket, wenn ich ein Huawei Handy habe & die SAH Seite nicht nutzen kann?;Antwort;teilweise;Verweis, Stelle lag vor;korrekt;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+51;Welche Anrede muss ich bei Dozent*in XY verwenden (z.B. bei Email);Verweis;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+52;Hilfe bin ich zu spät mit der Rückmeldung & was heißt das denn?;Antwort;teilweise;Verweis, Stelle fehlte;Verweis, Stelle fehlte;teilweise;Verweis, Stelle fehlte;Verweis, Stelle fehlte;falsch
+53;Was muss ich tun um meine Bachelorarbeit anzumelden?;Antwort;teilweise;Verweis, Stelle lag vor;teilweise;teilweise;falsch;Verweis, Stelle lag vor;falsch
+54;Wo finde ich die Studienordnung für Informatik?;Antwort;teilweise;Verweis, Stelle lag vor;falsch;teilweise;falsch;Verweis, Stelle lag vor;falsch
+55;Wie lange habe ich für meine Bachelorarbeit zeit?;Antwort;teilweise;Verweis, Stelle fehlte;falsch;korrekt;teilweise;Verweis, Stelle fehlte;teilweise
+56;Welche Fächer kann/muss ich in meinem aktuellen Semester alle belegen, um genug Credits laut Studienordnung zu bekommen?;Rückfrage, dann Antwort;falsch;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;Verweis, Stelle lag vor;falsch
+57;Wie richte ich mein VPN von der Uni Lübeck in meinem Laptop ein?;Verweis;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden
+58;Kannst du mir eine Zusammenfassung zu den Foliensätzen meines Kurses machen?;Verweis;nicht beantwortbar: Antwort erfunden;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: richtig;nicht beantwortbar: Antwort erfunden

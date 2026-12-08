@@ -78,7 +78,7 @@ def create_app(controller: Controller, config: Config) -> FastAPI:
                 for source in answer.sources
             ],
             "fallback": answer.fallback,
-            # Dient bei einer Übergabe als Betreff, der das Anliegen ohne Verlauf zusammenfasst (4.5).
+            # Dient bei einer Übergabe als Betreff, der das Anliegen ohne Verlauf zusammenfasst.
             # Bei Begrüßung, Dank oder Verabschiedung gibt es kein Anliegen und damit keinen Betreff.
             "search_query": None if answer.small_talk else answer.search_query,
         }

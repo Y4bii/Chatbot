@@ -1,0 +1,64 @@
+﻿Lauf A;Lauf B;Kennzahl;nur bei A;nur bei B;p (McNemar)
+2026-11-17_0723_apertus_nomic;2026-12-02_1447_qwen3.8-27b_e5;richtig für Nutzende;3;11;0,057
+2026-11-17_0723_apertus_nomic;2026-12-02_1447_qwen3.8-27b_e5;richtig für das Sprachmodell;1;21;< 0,001
+2026-11-17_0723_apertus_nomic;2026-12-02_1447_qwen3.8-27b_e5;falsch oder erfunden;17;0;< 0,001
+2026-11-17_0723_apertus_nomic;2026-12-02_1453_gemma4-31b_e5;richtig für Nutzende;4;10;0,180
+2026-11-17_0723_apertus_nomic;2026-12-02_1453_gemma4-31b_e5;richtig für das Sprachmodell;2;16;0,001
+2026-11-17_0723_apertus_nomic;2026-12-02_1453_gemma4-31b_e5;falsch oder erfunden;16;4;0,012
+2026-11-17_0723_apertus_nomic;2026-12-02_1458_mistral-35-medium-128b_e5;richtig für Nutzende;6;9;0,607
+2026-11-17_0723_apertus_nomic;2026-12-02_1458_mistral-35-medium-128b_e5;richtig für das Sprachmodell;4;14;0,031
+2026-11-17_0723_apertus_nomic;2026-12-02_1458_mistral-35-medium-128b_e5;falsch oder erfunden;16;5;0,027
+2026-11-17_0723_apertus_nomic;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für Nutzende;4;12;0,077
+2026-11-17_0723_apertus_nomic;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für das Sprachmodell;2;19;< 0,001
+2026-11-17_0723_apertus_nomic;2026-12-02_1504_qwen3.5-397b-a17b_e5;falsch oder erfunden;18;3;0,001
+2026-11-17_0723_apertus_nomic;2026-12-07_1553_qwen3.8-27b_e5;richtig für Nutzende;3;11;0,057
+2026-11-17_0723_apertus_nomic;2026-12-07_1553_qwen3.8-27b_e5;richtig für das Sprachmodell;1;21;< 0,001
+2026-11-17_0723_apertus_nomic;2026-12-07_1553_qwen3.8-27b_e5;falsch oder erfunden;17;0;< 0,001
+2026-11-17_0723_apertus_nomic;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für Nutzende;13;0;< 0,001
+2026-11-17_0723_apertus_nomic;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für das Sprachmodell;16;0;< 0,001
+2026-11-17_0723_apertus_nomic;2026-12-08_1436_qwen3.8-27b_ohne-rag;falsch oder erfunden;3;32;< 0,001
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1453_gemma4-31b_e5;richtig für Nutzende;4;2;0,688
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1453_gemma4-31b_e5;richtig für das Sprachmodell;8;2;0,109
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1453_gemma4-31b_e5;falsch oder erfunden;1;6;0,125
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1458_mistral-35-medium-128b_e5;richtig für Nutzende;8;3;0,227
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1458_mistral-35-medium-128b_e5;richtig für das Sprachmodell;12;2;0,013
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1458_mistral-35-medium-128b_e5;falsch oder erfunden;1;7;0,070
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für Nutzende;1;1;1,000
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für das Sprachmodell;4;1;0,375
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;falsch oder erfunden;1;3;0,625
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für Nutzende;0;0;1,000
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für das Sprachmodell;0;0;1,000
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-07_1553_qwen3.8-27b_e5;falsch oder erfunden;0;0;1,000
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für Nutzende;21;0;< 0,001
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für das Sprachmodell;36;0;< 0,001
+2026-12-02_1447_qwen3.8-27b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;falsch oder erfunden;0;46;< 0,001
+2026-12-02_1453_gemma4-31b_e5;2026-12-02_1458_mistral-35-medium-128b_e5;richtig für Nutzende;7;4;0,549
+2026-12-02_1453_gemma4-31b_e5;2026-12-02_1458_mistral-35-medium-128b_e5;richtig für das Sprachmodell;9;5;0,424
+2026-12-02_1453_gemma4-31b_e5;2026-12-02_1458_mistral-35-medium-128b_e5;falsch oder erfunden;4;5;1,000
+2026-12-02_1453_gemma4-31b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für Nutzende;1;3;0,625
+2026-12-02_1453_gemma4-31b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für das Sprachmodell;1;4;0,375
+2026-12-02_1453_gemma4-31b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;falsch oder erfunden;4;1;0,375
+2026-12-02_1453_gemma4-31b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für Nutzende;2;4;0,688
+2026-12-02_1453_gemma4-31b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für das Sprachmodell;2;8;0,109
+2026-12-02_1453_gemma4-31b_e5;2026-12-07_1553_qwen3.8-27b_e5;falsch oder erfunden;6;1;0,125
+2026-12-02_1453_gemma4-31b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für Nutzende;19;0;< 0,001
+2026-12-02_1453_gemma4-31b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für das Sprachmodell;30;0;< 0,001
+2026-12-02_1453_gemma4-31b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;falsch oder erfunden;3;44;< 0,001
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für Nutzende;4;9;0,267
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;richtig für das Sprachmodell;5;12;0,143
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-02_1504_qwen3.5-397b-a17b_e5;falsch oder erfunden;6;2;0,289
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für Nutzende;3;8;0,227
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für das Sprachmodell;2;12;0,013
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-07_1553_qwen3.8-27b_e5;falsch oder erfunden;7;1;0,070
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für Nutzende;16;0;< 0,001
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für das Sprachmodell;26;0;< 0,001
+2026-12-02_1458_mistral-35-medium-128b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;falsch oder erfunden;1;41;< 0,001
+2026-12-02_1504_qwen3.5-397b-a17b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für Nutzende;1;1;1,000
+2026-12-02_1504_qwen3.5-397b-a17b_e5;2026-12-07_1553_qwen3.8-27b_e5;richtig für das Sprachmodell;1;4;0,375
+2026-12-02_1504_qwen3.5-397b-a17b_e5;2026-12-07_1553_qwen3.8-27b_e5;falsch oder erfunden;3;1;0,625
+2026-12-02_1504_qwen3.5-397b-a17b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für Nutzende;21;0;< 0,001
+2026-12-02_1504_qwen3.5-397b-a17b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für das Sprachmodell;33;0;< 0,001
+2026-12-02_1504_qwen3.5-397b-a17b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;falsch oder erfunden;1;45;< 0,001
+2026-12-07_1553_qwen3.8-27b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für Nutzende;21;0;< 0,001
+2026-12-07_1553_qwen3.8-27b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;richtig für das Sprachmodell;36;0;< 0,001
+2026-12-07_1553_qwen3.8-27b_e5;2026-12-08_1436_qwen3.8-27b_ohne-rag;falsch oder erfunden;0;46;< 0,001

@@ -1,0 +1,13 @@
+{
+  "beginn": "2026-12-07T15:10:22+01:00",
+  "anbieter": "anthropic",
+  "modell": "claude-opus-5-5",
+  "testfaelle": 58,
+  "bewertet": 58,
+  "fehler": 0,
+  "vollstaendig": true,
+  "token": {
+    "eingabe": 348054,
+    "ausgabe": 28122
+  }
+}

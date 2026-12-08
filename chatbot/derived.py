@@ -119,7 +119,11 @@ def build_semester_overviews(documents: list[Document], config: SemesterOverview
                 anytime.append(module)
 
         label = f"{program} {year}".strip()
-        order = lambda module: (module.kind != "Pflicht", module.name)  # noqa: E731
+
+        def order(module):
+            """Pflichtmodule zuerst, innerhalb der Art alphabetisch."""
+            return (module.kind != "Pflicht", module.name)
+
         sections = [
             Section(
                 headings=[f"{number}. Fachsemester"],

@@ -335,7 +335,8 @@ rrf_k = 60
 ef_search = 2000
 
 [llm]
-# Schlüssel des aktiven Modells aus [llm.models]; für einzelne Befehle mit --model änderbar
+# Schlüssel des aktiven Modells aus [llm.models]; für einzelne Befehle mit --model änderbar.
+# Gewählt nach dem Vergleich der vier Modelle am Testdatensatz (technische-tests/laeufe/).
 active = "qwen3.8-27b"
 # Temperatur 0 wählt stets das wahrscheinlichste Token. Über die KI-Plattform sind die
 # Antworten damit weitgehend, aber nicht garantiert identisch.
@@ -377,6 +378,8 @@ max_attempts = 1
 
 # Sprachmodelle der KI-Plattform mit konkreter Modell-ID (keine Aliasse wie „chat-default“,
 # hinter denen sich das Modell ändern kann). Verfügbare IDs: technische-tests/modelle/.
+# Verglichen wurden qwen3.8-27b, gemma4-31b, mistral-35-medium-128b und qwen3.5-397b-a17b;
+# die übrigen drei sind eingetragen, wurden aber nicht verglichen.
 # request_args wird unverändert mit jeder Anfrage gesendet und schaltet den Denkmodus ab
 # bzw. senkt ihn, da er die Antwortzeit erhöht und bei knapper Tokenzahl die Antwort
 # verdrängt. Die passende Angabe unterscheidet sich je Modell; Gemma und Mistral denken
@@ -423,7 +426,9 @@ operator = "GWDG"
 request_args = { reasoning_effort = "low" }
 
 # Lokal mit mlx-lm betriebene Modelle, auf 4 Bit quantisiert (Gruppengröße 64, affin).
-# Die Revision legt den genauen Stand des Repositorys fest.
+# Die Revision legt den genauen Stand des Repositorys fest. Mit Apertus lief der erste
+# Testlauf; EuroLLM und Qwen3 waren für einen lokalen Vergleich vorgesehen, der nach dem
+# Umstieg auf die KI-Plattform entfiel.
 [llm.models.apertus]
 backend = "mlx"
 repo = "TyKaoz/Apertus-v1.5-8B-text-4bit"
@@ -446,7 +451,7 @@ request_args = { chat_template_kwargs = { enable_thinking = false } }
 # Schlüssel des aktiven Modells aus [embedding.models]. e5 fand im Vergleich am Testdatensatz
 # die Musterquelle häufiger unter den übergebenen Chunks als Nomic (technische-tests/retrieval/).
 active = "e5"
-# Maximale Eingabelänge beider Modelle in Token
+# Maximale Eingabelänge der lokalen Modelle in Token; das Modell der Plattform verarbeitet mehr.
 max_tokens = 512
 # Anzahl der Chunks, die gemeinsam eingebettet werden
 batch_size = 16
@@ -466,7 +471,9 @@ query_prefix = "Instruct: Given a web search query, retrieve relevant passages t
 document_prefix = ""
 trust_remote_code = false
 
-# Embedding-Modell der KI-Plattform (THL). Index und Anfragen müssen mit demselben Modell
+# Embedding-Modell der KI-Plattform (THL), nur im Vergleich der Suchverfahren verwendet: Ein
+# Vorteil gegenüber e5 zeigte sich erst mit zehn statt fünf Chunks, daher wird es im Chatbot
+# nicht eingesetzt (technische-tests/retrieval/). Index und Anfragen müssen mit demselben Modell
 # eingebettet werden; ändert sich das Modell hinter der ID, ist der Index neu aufzubauen.
 # Das Repository dient nur dem Zählen der Token. Format der Anfragen laut Modellbeschreibung.
 [embedding.models."qwen3-embedding-4b"]
@@ -496,7 +503,7 @@ warmup_questions = [
 
 # Externes Bewerter-LLM. Übermittelt werden nur Testfragen, Auszüge der öffentlichen
 # Webseite und Antworten des Chatbots. Der Schlüssel steht in der Umgebungsvariable
-# ANTHROPIC_API_KEY, nicht in dieser Datei. Kostenpflichtig (etwa 3 $ je Lauf), daher
+# ANTHROPIC_API_KEY, nicht in dieser Datei. Kostenpflichtig (etwa 2 $ je Lauf), daher
 # nur für Läufe, bei denen der Chatbot als fertig gilt.
 [tests.judge]
 provider = "anthropic"

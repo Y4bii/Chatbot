@@ -27,6 +27,8 @@ technische-tests/laeufe/*
 !technische-tests/laeufe/2026-12-02_1453_gemma4-31b_e5/
 !technische-tests/laeufe/2026-12-02_1458_mistral-35-medium-128b_e5/
 !technische-tests/laeufe/2026-12-02_1504_qwen3.5-397b-a17b_e5/
+!technische-tests/laeufe/2026-12-07_1553_qwen3.8-27b_e5/
+!technische-tests/laeufe/2026-12-08_1436_qwen3.8-27b_ohne-rag/
 
 # Vergleich der Suchverfahren: nur der maßgebliche Lauf
 technische-tests/retrieval/*

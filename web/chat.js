@@ -2,7 +2,7 @@
  * Verhalten des Chatfensters.
  *
  * Der Gesprächsverlauf liegt nur im Browser (sessionStorage) und bleibt für die Dauer
- * der Sitzung erhalten, auch wenn das Fenster geschlossen wird (Abschnitt 4.6). Er wird
+ * der Sitzung erhalten, auch wenn das Fenster geschlossen wird. Er wird
  * mit jeder Anfrage an den Server übermittelt, der selbst nichts speichert. Die Übergabe
  * an den Studierendenservice ist nur nachgebildet und verlässt den Browser nicht.
  */
@@ -97,7 +97,7 @@
     return box;
   }
 
-  /** Angebot zur Übergabe, wenn der Chatbot keine Antwort gefunden hat (Abbildung 4.2). */
+  /** Angebot zur Übergabe, wenn der Chatbot keine Antwort gefunden hat. */
   function renderFallbackOffer(index) {
     const offer = document.createElement("div");
     offer.className = "fallback-offer";

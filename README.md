@@ -13,6 +13,8 @@ Das System besteht aus zwei getrennten Abläufen:
 
 Crawler, Aufbereitung, Embedding-Modell und Suche laufen lokal. Das Sprachmodell wird über die KI-Plattform der TH Lübeck (`https://api.mylab.th-luebeck.de/ai/v1`) angesprochen, also auf hochschulnaher Infrastruktur und nicht bei einem kommerziellen Anbieter. An die Plattform gehen die Frage, die gefundenen Chunks und bei Folgefragen die letzten beiden Fragen und Antworten. Der Chatbot selbst speichert keine Anfragen.
 
+Verwendet werden das Sprachmodell `qwen3.8-27b` (betrieben von der THL) und das Embedding-Modell `multilingual-e5-large-instruct` mit hybrider Suche und fünf übergebenen Chunks. Beide wurden in Vergleichen am Testdatensatz ausgewählt (siehe `technische-tests/`).
+
 ## Voraussetzungen
 
 - Rechner für Indexierung und Suche, entwickelt und getestet auf einem MacBook Pro mit M1 Pro und 16 GB Arbeitsspeicher
@@ -33,7 +35,7 @@ Abgerufene Inhalte und Indizes sind nicht Teil des Repositorys. Für den ersten 
 
 1. `crawl`: Webseite abrufen
 2. `prepare`: Inhalte aufbereiten und in Chunks zerlegen
-3. `index`: Indizes aufbauen
+3. `index --models e5`: Indizes aufbauen
 4. `web` oder `ask`: Fragen stellen
 
 `<datum>` steht jeweils für den Ordnernamen, den der vorherige Schritt angelegt hat. Die einzelnen Befehle sind im Folgenden beschrieben.
@@ -78,10 +80,10 @@ Aus jeder Seite wird der Inhaltsbereich übernommen, aus jedem PDF-Dokument der 
 ### Indizes aufbauen
 
 ```bash
-uv run python main.py index --processed data/processed/<datum>
+uv run python main.py index --processed data/processed/<datum> --models e5
 ```
 
-Baut den Stichwortindex (BM25) und für jedes Embedding-Modell aus der Konfiguration einen Vektorindex in einer lokalen Chroma-Datenbank. Mit `--models e5` wird nur das verwendete Modell eingebettet; das ebenfalls eingetragene Embedding-Modell der KI-Plattform wurde nur verglichen und würde den gesamten Index über die Plattform einbetten. Die Embedding-Modelle werden beim ersten Aufruf von Hugging Face geladen. Das Ergebnis liegt unter `data/index/<datum>/`, die gemessenen Zeiten stehen in `index_info.json`.
+Baut den Stichwortindex (BM25) und einen Vektorindex in einer lokalen Chroma-Datenbank. Mit `--models e5` wird nur das verwendete Embedding-Modell eingebettet; ohne die Angabe entsteht ein Vektorindex für jedes Modell aus der Konfiguration, auch für das nur verglichene Modell der KI-Plattform, das den gesamten Index über die Plattform einbetten würde. Die Embedding-Modelle werden beim ersten Aufruf von Hugging Face geladen. Das Ergebnis liegt unter `data/index/<datum>/`, die gemessenen Zeiten stehen in `index_info.json`.
 
 ### Suchen
 
@@ -93,7 +95,7 @@ Führt die hybride Suche aus: dichte Suche und BM25 parallel, zusammengeführt m
 
 ### Sprachmodell
 
-Die Sprachmodelle sind in `[llm.models]` der Konfiguration eingetragen, jeweils mit konkreter Modell-ID der KI-Plattform; `active` legt das Standardmodell fest. Die Befehle `ask`, `web` und `test` nehmen mit `--model <schlüssel>` ein anderes Modell. Die Anfragen werden gedrosselt (höchstens 12 je Minute), da das Rate-Limit der Plattform hochschulweit gilt, und bei Ratenbegrenzung oder Serverfehlern nach einer Wartezeit wiederholt.
+Die Sprachmodelle sind in `[llm.models]` der Konfiguration eingetragen, jeweils mit konkreter Modell-ID der KI-Plattform; `active` legt das Standardmodell fest (`qwen3.8-27b`). Die Befehle `ask`, `web` und `test` nehmen mit `--model <schlüssel>` ein anderes Modell. Für die vier verglichenen Modelle liegen angepasste Prompts in `prompts/<modell>/`. Die Anfragen werden gedrosselt (höchstens 12 je Minute), da das Rate-Limit der Plattform hochschulweit gilt, und bei Ratenbegrenzung oder Serverfehlern nach einer Wartezeit wiederholt.
 
 Die verfügbaren Modelle der Plattform lassen sich abfragen und mit Datum speichern:
 
@@ -135,7 +137,7 @@ Startet die Testseite unter `http://127.0.0.1:8000`. Das Chatfenster öffnet sic
 uv run python main.py test --index data/index/<datum>
 ```
 
-Stellt alle Fragen aus `technische-tests/testdatensatz.csv` und speichert Antworten, Quellen, gefundene Chunks und Zeiten unter `technische-tests/laeufe/`. In `lauf.json` stehen Beginn und Ende, Commit, Modell-ID und der Name, unter dem die Plattform geantwortet hat. Antwortzeiten werden ohne die eigene Drosselung und ohne Wiederholungen angegeben; diese Wartezeit steht getrennt daneben. Die Testseite sollte während des Laufs beendet sein, da sie dieselbe Drosselung nutzen würde. Mit `--only 2 33` werden nur einzelne Nummern gestellt.
+Stellt alle Fragen aus `technische-tests/testdatensatz.csv` und speichert Antworten, Quellen, gefundene Chunks und Zeiten unter `technische-tests/laeufe/`. In `lauf.json` stehen Beginn und Ende, Commit, Modell-ID und der Name, unter dem die Plattform geantwortet hat. Antwortzeiten werden ohne die eigene Drosselung und ohne Wiederholungen angegeben; diese Wartezeit steht getrennt daneben. Die Testseite sollte während des Laufs beendet sein, da sie dieselbe Drosselung nutzen würde. Mit `--only 2 33` werden nur einzelne Nummern gestellt. Mit `--ohne-rag` beantwortet das Sprachmodell die Fragen als Referenz ohne Suche, Auszüge und Regeln der Steuerung, nur mit dem kurzen Systemprompt `prompts/ohne_rag.txt`; ein Index ist dann nicht nötig.
 
 ### Vergleich der Suchverfahren
 
@@ -144,6 +146,14 @@ uv run python main.py retrieval --index data/index/<datum>
 ```
 
 Vergleicht ohne Sprachmodell die lexikalische Suche (BM25) sowie je Embedding-Modell die dichte und die hybride Suche. Gemessen wird, auf welchem Rang die Quelle der Musterantwort aus dem Testdatensatz gefunden wird. Die Ergebnisse liegen unter `technische-tests/retrieval/`.
+
+### Vergleich der Testläufe
+
+```bash
+uv run python main.py compare
+```
+
+Ordnet in allen vollständig bewerteten Testläufen jede Testfrage einer Kategorie zu (korrekt, teilweise, falsch, Verweis an den Studierendenservice nach Ursache getrennt, nicht beantwortbare Frage richtig behandelt oder Antwort erfunden) und berechnet daraus je Lauf die richtig behandelten sowie die falschen oder erfundenen Antworten, dazu gepaarte Vergleiche zwischen den Läufen. Die Tabellen liegen unter `technische-tests/vergleich/`.
 
 ### Bewertung eines Testlaufs
 
@@ -176,7 +186,7 @@ Für den Einsatz an einer anderen Hochschule wird diese Datei angepasst und die 
 | `chatbot/crawler.py` | Abruf der Seiten und PDF-Dokumente |
 | `chatbot/robots.py` | Auswertung der `robots.txt` nach RFC 9309 |
 | `chatbot/preprocessing.py` | Aufbereitung der Seiten und PDF-Dokumente |
-| `chatbot/derived.py` | Semesterübersichten aus den Modul-Steckbriefen |
+| `chatbot/derived.py` | Semesterübersichten aus den Modul-Steckbriefen (abgeschaltet, siehe Konfiguration) |
 | `chatbot/chunking.py` | Zerlegung in Chunks |
 | `chatbot/embedding.py` | Embedding-Modelle für die dichte Suche, lokal oder über die KI-Plattform |
 | `chatbot/index.py` | Vektorindex (Chroma) und Stichwortindex (BM25) |
@@ -186,9 +196,11 @@ Für den Einsatz an einer anderen Hochschule wird diese Datei angepasst und die 
 | `chatbot/controller.py` | Steuerung: Umformulierung, Suche, Prompt, Quellen, Fallback |
 | `chatbot/api.py` | Webschnittstelle zwischen Oberfläche und Steuerung |
 | `chatbot/testrun.py` | Testlauf über den Testdatensatz |
+| `chatbot/baseline.py` | Referenz ohne RAG: Sprachmodell ohne Wissensbasis |
 | `chatbot/retrieval_eval.py` | Vergleich der Suchverfahren und Embedding-Modelle ohne Sprachmodell |
 | `chatbot/grading.py` | Bewertung eines Testlaufs mit Bewerter-LLM und eigenen Kennzahlen |
+| `chatbot/comparison.py` | Vergleich bewerteter Testläufe über alle Testfragen |
 | `web/` | Testseite und Chatfenster (HTML, CSS, JavaScript) |
-| `prompts/` | Systemprompt, Aufbau des Kontexts und Prompt zur Umformulierung von Folgefragen; ein Unterordner mit dem Schlüssel eines Modells kann einzelne Dateien für dieses Modell ersetzen |
-| `technische-tests/` | Testdatensatz, Bewerter-Prompt, Liste der Modelle der KI-Plattform (`modelle/`), Vergleich der Suchverfahren (`retrieval/`) und Testläufe (`laeufe/`: Apertus 1.5 lokal vom 17.11.2026 sowie die vier Modelle der KI-Plattform vom 2.12.2026) |
+| `prompts/` | Systemprompt, Aufbau des Kontexts und Prompt zur Umformulierung von Folgefragen; ein Unterordner mit dem Schlüssel eines Modells ersetzt einzelne Dateien für dieses Modell; `ohne_rag.txt` für den Referenzlauf ohne Wissensbasis |
+| `technische-tests/` | Testdatensatz, Bewerter-Prompt, Testläufe und Auswertungen; Inhalt der Ordner und Dateien in `technische-tests/README.md` |
 | `data/` | Abgerufene Inhalte und Indizes (nicht im Repository) |

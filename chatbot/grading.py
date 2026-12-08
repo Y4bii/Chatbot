@@ -265,7 +265,8 @@ def grade_run(
                     logger.error("Guthaben oder Kontingent des Bewerters erschöpft, Abbruch: %s", error)
                     limit_reached = True
                     entry["fehler"] = "Guthaben oder Kontingent erschöpft"
-                except Exception as error:  # noqa: BLE001 – ein Fehler soll den Lauf nicht abbrechen
+                # Jeder andere Fehler wird beim Testfall vermerkt, damit der Lauf weiterläuft.
+                except Exception as error:
                     logger.error("Bewertung %s fehlgeschlagen: %s", case["Nr."], error)
                     entry["fehler"] = str(error)
             else:
@@ -273,7 +274,7 @@ def grade_run(
             graded.append(entry)
 
     summary = summarize(graded)
-    _write_overview(run_dir / "bewertung.csv", graded)
+    write_overview(run_dir / "bewertung.csv", graded)
     (run_dir / "kennzahlen.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     shutil.copy(prompt_path, run_dir / "bewerter-prompt.txt")
     meta = {
@@ -362,7 +363,25 @@ def summarize(graded: list[dict]) -> dict:
     return summary
 
 
-def _write_overview(path: Path, graded: list[dict]) -> None:
+# Lesbare Fassung der Stufen des Bewerters und des erwarteten Verhaltens für die Tabelle
+_LABELS = {
+    "erfuellt": "erfüllt",
+    "nicht_erfuellt": "nicht erfüllt",
+    "vollstaendig": "vollständig",
+    "nicht_anwendbar": "nicht anwendbar",
+    "keine_quelle": "keine Quelle",
+    "antwort": "Antwort",
+    "rueckfrage": "Rückfrage, dann Antwort",
+    "fallback": "Verweis",
+}
+
+
+def _label(value: str) -> str:
+    """Lesbare Fassung einer Stufe, etwa „nicht erfüllt“ statt „nicht_erfuellt“."""
+    return _LABELS.get(value, value)
+
+
+def write_overview(path: Path, graded: list[dict]) -> None:
     """Schreibt je Testfall eine Zeile mit Urteil und eigenen Kennzahlen."""
     header = [
         "Nr.", "Frage", "Erwartet", "Verhalten", "Rückfrage", "Korrektheit", "Treue", "Relevanz",
@@ -376,14 +395,14 @@ def _write_overview(path: Path, graded: list[dict]) -> None:
             writer.writerow([
                 entry["nr"],
                 entry.get("frage", ""),
-                own["erwartet"],
-                verdict.get("verhalten", "Fehler" if "fehler" in entry else ""),
+                _label(own["erwartet"]),
+                _label(verdict.get("verhalten", "Fehler" if "fehler" in entry else "")),
                 {True: "ja", False: "nein"}.get(verdict.get("rueckfrage"), ""),
-                verdict.get("korrektheit", ""),
-                verdict.get("treue", ""),
+                _label(verdict.get("korrektheit", "")),
+                _label(verdict.get("treue", "")),
                 verdict.get("relevanz", ""),
                 verdict.get("kontext_relevanz", ""),
-                verdict.get("quelle_passend", ""),
+                _label(verdict.get("quelle_passend", "")),
                 own["musterquelle_rang"] or ("–" if own["quelle_identisch"] is None else "nicht gefunden"),
                 "ja" if own["fallback"] else "nein",
                 str(round(sum(own["zeiten"]), 1)).replace(".", ","),

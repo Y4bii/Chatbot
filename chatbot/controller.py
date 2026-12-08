@@ -1,16 +1,22 @@
 """Zentrale Steuerung der Beantwortung einer Anfrage.
 
-Die Steuerung koordiniert die übrigen Komponenten:
+Die Steuerung bearbeitet eine Anfrage in sieben Schritten:
 
-1. Folgefragen werden mithilfe der letzten Nachrichten vom Sprachmodell in eine
-   eigenständige Frage umformuliert.
-2. Die hybride Suche liefert die passendsten Chunks.
-3. Aus Systemprompt, nummerierten Chunks und der eigenständigen Frage entsteht der
-   Prompt für das Sprachmodell.
-4. Die Chunk-Nummern in der Antwort werden durch Titel und Adresse der Quellen ersetzt.
-   Das Modell erzeugt Adressen also nie selbst.
-5. Beginnt die Antwort mit der Fallback-Markierung, wird sie entfernt und um die
-   Kontaktdaten des Studierendenservice ergänzt.
+1. Begrüßung, Dank, Bestätigung und Verabschiedung werden erkannt und mit einem festen
+   Text beantwortet, ebenso kurze Eingaben ohne erkennbare Frage.
+2. Folgefragen werden mithilfe der letzten Nachrichten vom Sprachmodell in eine
+   eigenständige Frage umformuliert; kurze Angaben wie „Bachelor“ werden ohne Modell an
+   die vorherige Frage angehängt.
+3. Hängt die Antwort erkennbar von Studiengang, Abschluss oder Fachsemester ab und fehlt
+   die Angabe, fragt die Steuerung ohne Sprachmodell nach.
+4. Abkürzungen von Studiengängen werden um den vollen Namen ergänzt.
+5. Die hybride Suche liefert die passendsten Chunks; Chunks älterer Fassungen von
+   Ordnungen werden aussortiert, sofern die Frage keinen Studienbeginn nennt.
+6. Aus Systemprompt, nummerierten Chunks und der eigenständigen Frage entsteht der
+   Prompt, aus dem das Sprachmodell die Antwort erzeugt.
+7. Die Nachbearbeitung ersetzt Chunk-Nummern durch Titel und Adresse der Quellen (das
+   Modell erzeugt Adressen also nie selbst) und ersetzt die Antwort bei der
+   Fallback-Markierung durch einen festen Text mit den Kontaktdaten des Studierendenservice.
 
 Anfragen und Gesprächsverläufe werden nicht gespeichert. Der Verlauf wird bei jeder
 Anfrage vollständig übergeben.
@@ -449,6 +455,7 @@ class Controller:
         """
 
         def sequences(text: str) -> set[tuple[str, ...]]:
+            """Alle Folgen von ``length`` aufeinanderfolgenden Wörtern eines Textes."""
             words = re.findall(r"\w+", text.lower())
             return {tuple(words[i : i + length]) for i in range(len(words) - length + 1)}
 
@@ -494,6 +501,7 @@ class Controller:
         # wird zu „X, Y“. Ist die Wendung beidseitig durch Kommas abgetrennt, entfallen beide:
         # „X, wie in [1] beschrieben, und Y“ wird zu „X und Y“.
         def replace_phrase(match: re.Match) -> str:
+            """Entfernt eine Verweis-Wendung oder ersetzt sie am Satzanfang durch „Laut der Quelle“."""
             phrase = match.group(0)
             at_sentence_start = not match.string[: match.start()].strip() or match.string[: match.start()].rstrip()[-1] in ".!?"
             # „Wie in [1] beschrieben, gibt es …“ am Satzanfang: Ersatz, damit der Satz vollständig bleibt
